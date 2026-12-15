@@ -409,6 +409,8 @@
     /* RIGHT CELL: MINESWEEPER */
     .ms-board-wrap {
       width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
       border: 1px solid var(--ink);
       background-color: var(--ink);
       overflow-x: auto;
@@ -423,13 +425,13 @@
 
     .ms-cell {
       aspect-ratio: 1 / 1;
-      min-height: 26px;
+      min-height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
       background-color: var(--bg);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       user-select: none;
