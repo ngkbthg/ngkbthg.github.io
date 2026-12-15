@@ -409,28 +409,30 @@
     /* RIGHT CELL: MINESWEEPER */
     .ms-board-wrap {
       width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      border: 1px solid var(--ink);
-      background-color: var(--ink);
       overflow-x: auto;
+      display: flex;
+      justify-content: center;
     }
 
     .ms-board {
       display: grid;
-      gap: 1px;
-      background-color: var(--ink);
-      width: 100%;
+      gap: 0;
+      width: fit-content;
+      background-color: var(--bg);
+      border-top: 1px solid var(--ink);
+      border-left: 1px solid var(--ink);
     }
 
     .ms-cell {
-      aspect-ratio: 1 / 1;
-      min-height: 20px;
+      width: var(--ms-cell, 34px);
+      height: var(--ms-cell, 34px);
       display: flex;
       align-items: center;
       justify-content: center;
       background-color: var(--bg);
       color: var(--muted);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
       font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -1150,9 +1152,9 @@
         if (!boardEl) return;
 
         const PRESETS = {
-          easy: { cols: 9, rows: 9, mines: 10 },
-          medium: { cols: 12, rows: 9, mines: 16 },
-          hard: { cols: 16, rows: 10, mines: 28 }
+          easy: { cols: 9, rows: 9, mines: 10, size: 36 },
+          medium: { cols: 12, rows: 9, mines: 16, size: 34 },
+          hard: { cols: 16, rows: 10, mines: 28, size: 28 }
         };
 
         let preset = PRESETS.medium;
@@ -1330,7 +1332,8 @@
           seconds = 0;
           hitIdx = -1;
 
-          boardEl.style.gridTemplateColumns = 'repeat(' + preset.cols + ', minmax(0, 1fr))';
+          boardEl.style.setProperty('--ms-cell', preset.size + 'px');
+          boardEl.style.gridTemplateColumns = 'repeat(' + preset.cols + ', var(--ms-cell))';
           boardEl.innerHTML = '';
           for (let i = 0; i < total; i++) {
             (function (idx) {
