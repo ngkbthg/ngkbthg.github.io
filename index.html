@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGKBTHG // TIEN DUC — E-INK INDEX</title>
+  <meta name="description" content="Tien Duc (@ngkbthg) — Android patching, custom Linux kernels, Stylus userstyles, and dotfiles." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F7F2;
+      --ink: #000000;
+      --muted: #555555;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-pixel: 'Silkscreen', 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px;
+      box-shadow: none;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .micro {
+      font-size: 10px;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* OUTER BENTO FRAME */
+    .bento-frame {
+      max-width: 1320px;
+      margin: 0 auto;
+      border: 1px solid var(--ink);
+      background-color: var(--ink);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+    }
+
+    .cell {
+      background-color: var(--bg);
+      padding: 14px 16px;
+    }
+
+    /* 1. TOP HEADER BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background-color: var(--bg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      background-color: var(--ink);
+      color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .topnav a {
+      color: var(--ink);
+      padding: 2px 4px;
+    }
+
+    .topnav a:hover,
+    .topnav a:focus-visible {
+      background-color: var(--ink);
+      color: var(--bg);
+      outline: none;
+    }
+
+    .status-pill {
+      border: 1px solid var(--ink);
+      padding: 4px 10px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background-color: var(--bg);
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background-color 0.1s linear, color 0.1s linear;
+    }
+
+    .status-pill:hover,
+    .status-pill:focus-visible {
+      background-color: var(--ink);
+      color: var(--bg);
+      outline: none;
+    }
+
+    /* 2. HERO SECTION + 4-COL SUB-BAR */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
+    .hero-side {
+      background-color: var(--bg);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meta-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-val {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .hero-center {
+      background-color: var(--bg);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .hero-kpi {
+      font-family: var(--font-pixel);
+      font-size: clamp(4.5rem, 10vw, 8.5rem);
+      line-height: 0.92;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 4px 0;
+    }
+
+    .hero-sub {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      font-weight: 500;
+      max-width: 620px;
+    }
+
+    .subbar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
+    .subbar-cell {
+      background-color: var(--bg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subbar-num {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    /* 3. MIDDLE SPLIT SECTION (5FR / 7FR) */
+    .split-mid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--ink);
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .filter-pill.is-active,
+    .filter-pill:hover,
+    .filter-pill:focus-visible {
+      background-color: var(--ink);
+      color: var(--bg);
+      outline: none;
+    }
+
+    .formula-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .formula-box {
+      border: 1px solid var(--ink);
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .repo-ledger {
+      border-top: 1px solid var(--ink);
+    }
+
+    .repo-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--ink);
+      font-size: 11px;
+      transition: background-color 0.08s linear, color 0.08s linear;
+    }
+
+    .repo-row:last-child {
+      border-bottom: none;
+    }
+
+    .repo-row:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .repo-row:hover .micro,
+    .repo-row:hover .repo-lang {
+      color: var(--bg);
+      border-color: var(--bg);
+    }
+
+    .repo-name {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .repo-lang {
+      border: 1px solid var(--ink);
+      padding: 1px 6px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .repo-date {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .repo-row:hover .repo-date {
+      color: var(--bg);
+    }
+
+    /* RIGHT CELL: CHART */
+    .chart-cell {
+      background-color: var(--bg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chart-readout {
+      border: 1px solid var(--ink);
+      padding: 5px 10px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .chart-wrap {
+      width: 100%;
+      border: 1px solid var(--ink);
+      padding: 10px 8px 6px 8px;
+      background-color: var(--bg);
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chart-col-group {
+      cursor: pointer;
+    }
+
+    .chart-col-bg {
+      fill: transparent;
+    }
+
+    .chart-col-group:hover .chart-col-bg,
+    .chart-col-group:focus .chart-col-bg {
+      fill: #000000;
+      fill-opacity: 0.08;
+    }
+
+    .chart-footer-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--ink);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* 4. BOTTOM 4-CARD ROW */
+    .cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
+    .project-card {
+      background-color: var(--bg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .project-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 6px 0;
+      display: inline-block;
+      border-bottom: 1px solid transparent;
+    }
+
+    .project-title:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .project-desc {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--ink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border: 1px solid var(--ink);
+      background-color: var(--bg);
+      padding: 1px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--ink);
+    }
+
+    /* 5. FOOTER / LOG SECTION (7FR / 5FR) */
+    .footer-split {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--ink);
+      font-size: 11px;
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-step {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .receipt-card {
+      background-color: var(--ink);
+      color: var(--bg);
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .receipt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bg);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .receipt-table {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .receipt-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px dashed var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .receipt-k {
+      color: var(--bg);
+      opacity: 0.75;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 10px;
+    }
+
+    .receipt-v {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .receipt-btn {
+      border: 1px solid var(--bg);
+      padding: 7px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background-color: var(--ink);
+    }
+
+    .receipt-btn:hover,
+    .receipt-btn:focus-visible {
+      background-color: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .receipt-colophon {
+      padding-top: 10px;
+      border-top: 1px solid var(--bg);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-side {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .subbar-grid,
+      .cards-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .split-mid,
+      .footer-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 8px;
+      }
+      .subbar-grid,
+      .cards-4 {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="bento-frame">
+    <!-- 1. TOP HEADER BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">ND</span>
+        <span>NGKBTHG // TIEN DUC</span>
+      </div>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#index">INDEX</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="#domains">DOMAINS</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="#telemetry">TELEMETRY</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="#projects">PROJECTS</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="#log">LOG</a>
+      </nav>
+      <button id="syncBtn" class="status-pill num" type="button" title="Click to query live GitHub user stats">
+        SYNC: 2026-12-15 &bull; LOCAL
+      </button>
+    </header>
+
+    <!-- 2. HERO SECTION + 4-COLUMN SUB-BAR -->
+    <section id="index" aria-label="Overview">
+      <div class="hero-grid">
+        <div class="hero-side">
+          <div class="meta-pair">
+            <span class="micro">HANDLE</span>
+            <span class="meta-val">@NGKBTHG</span>
+          </div>
+          <div class="meta-pair">
+            <span class="micro">OWNER</span>
+            <span class="meta-val">TIEN DUC</span>
+          </div>
+          <div class="meta-pair">
+            <span class="micro">HOST</span>
+            <span class="meta-val">NGKBTHG.GITHUB.IO</span>
+          </div>
+          <div class="meta-pair">
+            <span class="micro">JOINED</span>
+            <span class="meta-val num">2025-06-11</span>
+          </div>
+        </div>
+
+        <div class="hero-center">
+          <div class="micro">ANNUAL CONTRIBUTIONS &bull; 2026</div>
+          <div id="heroKpi" class="hero-kpi num">42</div>
+          <div class="hero-sub">
+            ANDROID PATCHING &bull; CUSTOM KERNELS &bull; STYLUS CSS &bull; LINUX DOTFILES
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="meta-pair">
+            <span class="micro">PUBLIC REPOS</span>
+            <span id="metaRepos" class="meta-val num">11</span>
+          </div>
+          <div class="meta-pair">
+            <span class="micro">COMMITS (12M)</span>
+            <span class="meta-val num">30</span>
+          </div>
+          <div class="meta-pair">
+            <span class="micro">STARS EARNED</span>
+            <span class="meta-val num">03</span>
+          </div>
+          <div class="meta-pair">
+            <span class="micro">ACTIVITY</span>
+            <span class="meta-val">DEC PEAK</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="subbar-grid">
+        <div class="subbar-cell">
+          <span class="micro">PUBLIC REPOS</span>
+          <span id="subRepos" class="subbar-num num">11</span>
+          <span class="micro">9 ORIGINAL &bull; 1 FORK &bull; 5 LANGS</span>
+        </div>
+        <div class="subbar-cell">
+          <span class="micro">MORPHE PATCHES</span>
+          <span class="subbar-num num">12</span>
+          <span class="micro">FB LITE v1.6.12 &bull; JAVA/KT</span>
+        </div>
+        <div class="subbar-cell">
+          <span class="micro">KERNEL TARGETS</span>
+          <span class="subbar-num num">02</span>
+          <span class="micro">EXYNOS 7885 &bull; MI439</span>
+        </div>
+        <div class="subbar-cell">
+          <span class="micro">STYLUS THEMES</span>
+          <span class="subbar-num num">03</span>
+          <span class="micro">WIKI &bull; 4CHAN &bull; YOUTUBE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MIDDLE SPLIT SECTION -->
+    <section class="split-mid" aria-label="Domains and Telemetry">
+      <!-- LEFT CELL: STATE PILLS, FORMULAS, REPO LEDGER -->
+      <div id="domains" class="cell">
+        <div class="section-head">
+          <span class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</span>
+          <span id="repoCountBadge" class="micro num">SHOWING 11/11</span>
+        </div>
+
+        <div class="pill-row" role="tablist" aria-label="Filter repositories by domain">
+          <button class="filter-pill is-active" data-domain="ALL" type="button">ALL [11]</button>
+          <button class="filter-pill" data-domain="ANDROID" type="button">ANDROID</button>
+          <button class="filter-pill" data-domain="KERNEL" type="button">KERNEL</button>
+          <button class="filter-pill" data-domain="STYLUS" type="button">STYLUS</button>
+          <button class="filter-pill" data-domain="CONFIG" type="button">CONFIG</button>
+        </div>
+
+        <div class="formula-stack">
+          <div class="formula-box">KERNEL_CI := (ReSukiSU &oplus; SUSFS) &rarr; GHA &rArr; boot.img</div>
+          <div class="formula-box">MORPHE_FX := APK(fb.lite) &cap; {&minus;ADS, +SYSFONT, +SEEK}</div>
+          <div class="formula-box">STYLUS_UI := GruvboxDarkMed(Wiki &cup; 4chan &cup; YT)</div>
+        </div>
+
+        <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
+      </div>
+
+      <!-- RIGHT CELL: CANDLESTICK / ACTIVITY TELEMETRY -->
+      <div id="telemetry" class="chart-cell">
+        <div class="section-head" style="margin-bottom: 0;">
+          <span class="micro">CONTRIBUTION TELEMETRY &bull; 20-WEEK WINDOW (AUG&ndash;DEC 2026)</span>
+          <span id="chartReadout" class="chart-readout num">WEEK: &mdash; &bull; TOTAL: &mdash; &bull; PEAK/DAY: &mdash;</span>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="activityChart" class="chart-svg" viewBox="0 0 640 260" role="img" aria-label="20-week GitHub contribution candlestick chart"></svg>
+        </div>
+
+        <div class="chart-footer-strip num">
+          <span>PEAK WK: 18</span>
+          <span>PEAK DAY: 11</span>
+          <span>ACTIVE WKS: 07/20</span>
+          <span>TOTAL: 42</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BOTTOM 4-CARD ROW -->
+    <section id="projects" class="cards-4" aria-label="Featured Projects">
+      <article class="project-card">
+        <div>
+          <div class="micro">01 &bull; MORPHE PATCHES</div>
+          <a class="project-title" href="https://github.com/ngkbthg/facebook-lite-morphe" target="_blank" rel="noopener noreferrer">
+            FACEBOOK-LITE-MORPHE
+          </a>
+          <p class="project-desc">
+            12 patches for com.facebook.lite (v1.6.12): hide sponsored posts, system font, video seek bar, clone install, disable in-app browser.
+          </p>
+        </div>
+        <div class="card-footer">
+          <div class="micro num">12/12 PATCHES &bull; JAVA</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div>
+          <div class="micro">02 &bull; KERNEL &amp; ROOT</div>
+          <a class="project-title" href="https://github.com/ngkbthg/kernel_samsung_a7y18lte_resukisu_susfs" target="_blank" rel="noopener noreferrer">
+            BAKASU + SUSFS
+          </a>
+          <p class="project-desc">
+            Custom Android kernels and GitHub Actions builders for Galaxy A7 2018 (a7y18lte / Exynos 7885) and Redmi 8A (mi439).
+          </p>
+        </div>
+        <div class="card-footer">
+          <div class="micro num">02 TARGETS &bull; C / SH</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 85%;"></div></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div>
+          <div class="micro">03 &bull; ANDROID IME</div>
+          <a class="project-title" href="https://github.com/ngkbthg/hexboard" target="_blank" rel="noopener noreferrer">
+            HEXBOARD
+          </a>
+          <p class="project-desc">
+            Hexagonal keyboard for Android written in plain Kotlin with Vietnamese Telex integration.
+          </p>
+        </div>
+        <div class="card-footer">
+          <div class="micro num">KOTLIN &bull; 01&#9733; &bull; FORK</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 75%;"></div></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div>
+          <div class="micro">04 &bull; STYLUS &amp; RICE</div>
+          <a class="project-title" href="https://github.com/ngkbthg/dotfiles" target="_blank" rel="noopener noreferrer">
+            GRUVBOX + DOTFILES
+          </a>
+          <p class="project-desc">
+            Gruvbox Material Dark Medium userstyles for Wikipedia, 4chan, and YouTube paired with personal dotfiles &amp; GLSL shaders.
+          </p>
+        </div>
+        <div class="card-footer">
+          <div class="micro num">05 REPOS &bull; CSS / GLSL</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 92%;"></div></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 5. FOOTER / LOG SECTION -->
+    <footer id="log" class="footer-split">
+      <div class="cell">
+        <div class="section-head">
+          <span class="micro">SHIPPING LOG &bull; RECENT PUSHES</span>
+          <span class="micro num">06 ENTRIES</span>
+        </div>
+        <div class="log-list">
+          <div class="log-row">
+            <span class="log-step">01 | FACEBOOK-LITE-MORPHE</span>
+            <span class="micro num">2026-12-15 &bull; JAVA &bull; v1.6.12</span>
+          </div>
+          <div class="log-row">
+            <span class="log-step">02 | WIKIPEDIA-GRUVBOX-CSS</span>
+            <span class="micro num">2026-12-14 &bull; CSS &bull; STYLUS THEME</span>
+          </div>
+          <div class="log-row">
+            <span class="log-step">03 | 4CHAN &amp; YOUTUBE GRUVBOX</span>
+            <span class="micro num">2026-12-14 &bull; CSS &bull; STYLUS SUITE</span>
+          </div>
+          <div class="log-row">
+            <span class="log-step">04 | PERSONAL DOTFILES</span>
+            <span class="micro num">2026-12-11 &bull; CSS &bull; CONFIG</span>
+          </div>
+          <div class="log-row">
+            <span class="log-step">05 | HEXBOARD TELEX IME</span>
+            <span class="micro num">2026-12-09 &bull; KOTLIN &bull; 1&#9733;</span>
+          </div>
+          <div class="log-row">
+            <span class="log-step">06 | MI439 &amp; A7Y18LTE KERNELS</span>
+            <span class="micro num">2026-12-03 &bull; C/SH &bull; SUSFS CI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="receipt-card">
+        <div class="receipt-head">
+          <span>RECEIPT // NGKBTHG.GITHUB.IO</span>
+          <span class="num">#2026-12-15</span>
+        </div>
+
+        <div class="receipt-table">
+          <div class="receipt-kv">
+            <span class="receipt-k">OWNER</span>
+            <span class="receipt-v">TIEN DUC</span>
+          </div>
+          <div class="receipt-kv">
+            <span class="receipt-k">HANDLE</span>
+            <span class="receipt-v">@NGKBTHG</span>
+          </div>
+          <div class="receipt-kv">
+            <span class="receipt-k">PUBLIC REPOS</span>
+            <span class="receipt-v num">11</span>
+          </div>
+          <div class="receipt-kv">
+            <span class="receipt-k">STACK</span>
+            <span class="receipt-v">C / JAVA / KT / CSS / SH / JS</span>
+          </div>
+          <div class="receipt-kv">
+            <span class="receipt-k">MODE</span>
+            <span class="receipt-v">E-INK THERMAL BRUTALIST</span>
+          </div>
+          <div class="receipt-kv">
+            <span class="receipt-k">DEPLOY</span>
+            <span class="receipt-v">GITHUB PAGES (PENDING PUSH)</span>
+          </div>
+        </div>
+
+        <div class="receipt-actions">
+          <a class="receipt-btn" href="https://github.com/ngkbthg" target="_blank" rel="noopener noreferrer">GITHUB.COM/NGKBTHG &#8599;</a>
+          <a class="receipt-btn" href="https://github.com/ngkbthg?tab=repositories" target="_blank" rel="noopener noreferrer">REPOSITORIES &#8599;</a>
+        </div>
+
+        <div class="receipt-colophon">
+          *** END OF RECEIPT &bull; 0PX RADIUS &bull; STRICT MONOCHROME ***
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const PUBLIC_REPOS = [
+        { name: 'facebook-lite-morphe', lang: 'JAVA', pushed: '2026-12-15', domain: 'ANDROID', stars: 0 },
+        { name: 'wikipedia-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
+        { name: '4chan-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
+        { name: 'youtube-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
+        { name: 'dotfiles', lang: 'CSS', pushed: '2026-12-11', domain: 'CONFIG', stars: 0 },
+        { name: 'hexboard', lang: 'KOTLIN', pushed: '2026-12-09', domain: 'ANDROID', stars: 1 },
+        { name: 'mi439-bakasu-susfs', lang: 'SHELL', pushed: '2026-12-03', domain: 'KERNEL', stars: 0 },
+        { name: 'kernel_samsung_a7y18lte_resukisu_susfs', lang: 'C', pushed: '2026-11-27', domain: 'KERNEL', stars: 0 },
+        { name: 'sukisu-susfs-a7y18lte', lang: 'TEXT', pushed: '2026-11-27', domain: 'KERNEL', stars: 1 },
+        { name: 'goltab', lang: 'JS', pushed: '2026-10-29', domain: 'CONFIG', stars: 0 },
+        { name: 'old-dotfiles', lang: 'GLSL', pushed: '2025-12-29', domain: 'CONFIG', stars: 1 }
+      ];
+
+      const WEEKLY_DATA = [
+        { week: '2026-08-02', sum: 18, max: 11 },
+        { week: '2026-08-09', sum: 0, max: 0 },
+        { week: '2026-08-16', sum: 0, max: 0 },
+        { week: '2026-08-23', sum: 1, max: 1 },
+        { week: '2026-08-30', sum: 0, max: 0 },
+        { week: '2026-09-06', sum: 0, max: 0 },
+        { week: '2026-09-13', sum: 0, max: 0 },
+        { week: '2026-09-20', sum: 0, max: 0 },
+        { week: '2026-09-27', sum: 0, max: 0 },
+        { week: '2026-10-04', sum: 0, max: 0 },
+        { week: '2026-10-11', sum: 0, max: 0 },
+        { week: '2026-10-18', sum: 0, max: 0 },
+        { week: '2026-10-25', sum: 1, max: 1 },
+        { week: '2026-11-01', sum: 0, max: 0 },
+        { week: '2026-11-08', sum: 0, max: 0 },
+        { week: '2026-11-15', sum: 0, max: 0 },
+        { week: '2026-11-22', sum: 1, max: 1 },
+        { week: '2026-11-29', sum: 1, max: 1 },
+        { week: '2026-12-06', sum: 7, max: 5 },
+        { week: '2026-12-13', sum: 10, max: 7 }
+      ];
+
+      const ledgerEl = document.getElementById('repoLedger');
+      const countBadgeEl = document.getElementById('repoCountBadge');
+      const filterBtns = document.querySelectorAll('.filter-pill');
+
+      function renderRepos(domain) {
+        const list = domain === 'ALL'
+          ? PUBLIC_REPOS
+          : PUBLIC_REPOS.filter(function (r) { return r.domain === domain; });
+
+        countBadgeEl.textContent = 'SHOWING ' + String(list.length).padStart(2, '0') + '/' + PUBLIC_REPOS.length;
+        ledgerEl.innerHTML = '';
+
+        list.forEach(function (repo) {
+          const a = document.createElement('a');
+          a.className = 'repo-row';
+          a.href = 'https://github.com/ngkbthg/' + repo.name;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'repo-name';
+          nameSpan.textContent = repo.name + (repo.stars ? ' \u2605' + repo.stars : '');
+
+          const langSpan = document.createElement('span');
+          langSpan.className = 'repo-lang';
+          langSpan.textContent = repo.lang;
+
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'repo-date num';
+          dateSpan.textContent = repo.pushed;
+
+          a.appendChild(nameSpan);
+          a.appendChild(langSpan);
+          a.appendChild(dateSpan);
+          ledgerEl.appendChild(a);
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          renderRepos(btn.getAttribute('data-domain'));
+        });
+      });
+
+      renderRepos('ALL');
+
+      // RENDER MONOCHROME CANDLESTICK + POLYLINE CHART
+      const svg = document.getElementById('activityChart');
+      const readoutEl = document.getElementById('chartReadout');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      function el(tag, attrs) {
+        const node = document.createElementNS(NS, tag);
+        Object.keys(attrs).forEach(function (k) {
+          node.setAttribute(k, String(attrs[k]));
+        });
+        return node;
+      }
+
+      const pad = { top: 18, right: 16, bottom: 32, left: 36 };
+      const W = 640;
+      const H = 260;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const maxVal = 20;
+      const stepX = plotW / WEEKLY_DATA.length;
+
+      // Y-axis ticks & dashed horizontal gridlines
+      [0, 5, 10, 15, 20].forEach(function (tick) {
+        const y = pad.top + plotH - (tick / maxVal) * plotH;
+        svg.appendChild(el('line', {
+          x1: pad.left,
+          y1: y,
+          x2: W - pad.right,
+          y2: y,
+          stroke: tick === 0 ? '#000000' : '#555555',
+          'stroke-width': 1,
+          'stroke-dasharray': tick === 0 ? 'none' : '2,3'
+        }));
+
+        const label = el('text', {
+          x: pad.left - 6,
+          y: y + 3,
+          'text-anchor': 'end',
+          'font-size': 9,
+          'font-family': 'JetBrains Mono, monospace',
+          fill: '#555555'
+        });
+        label.textContent = String(tick).padStart(2, '0');
+        svg.appendChild(label);
+      });
+
+      // Y-axis vertical spine
+      svg.appendChild(el('line', {
+        x1: pad.left,
+        y1: pad.top,
+        x2: pad.left,
+        y2: pad.top + plotH,
+        stroke: '#000000',
+        'stroke-width': 1
+      }));
+
+      // Polyline points for weekly sum trend
+      const polyPts = [];
+
+      WEEKLY_DATA.forEach(function (d, idx) {
+        const cx = pad.left + stepX * idx + stepX / 2;
+        const sumY = pad.top + plotH - (d.sum / maxVal) * plotH;
+        const maxY = pad.top + plotH - (d.max / maxVal) * plotH;
+        const baseY = pad.top + plotH;
+        polyPts.push(cx.toFixed(1) + ',' + sumY.toFixed(1));
+
+        const g = el('g', {
+          class: 'chart-col-group',
+          tabindex: 0,
+          'aria-label': d.week + ' total ' + d.sum + ' peak ' + d.max
+        });
+
+        // Hover hit target
+        g.appendChild(el('rect', {
+          class: 'chart-col-bg',
+          x: pad.left + stepX * idx,
+          y: pad.top,
+          width: stepX,
+          height: plotH
+        }));
+
+        // Daily max wick (thin 1px vertical line)
+        if (d.max > 0) {
+          g.appendChild(el('line', {
+            x1: cx,
+            y1: baseY,
+            x2: cx,
+            y2: maxY,
+            stroke: '#000000',
+            'stroke-width': 1
+          }));
+        }
+
+        // Weekly sum candle body
+        const barW = Math.max(8, stepX * 0.44);
+        const barH = d.sum > 0 ? Math.max(2, baseY - sumY) : 1;
+        g.appendChild(el('rect', {
+          x: cx - barW / 2,
+          y: d.sum > 0 ? sumY : baseY - 1,
+          width: barW,
+          height: barH,
+          fill: d.sum > 0 ? '#000000' : '#555555'
+        }));
+
+        // X-axis labels every 4 weeks + last week
+        if (idx % 4 === 0 || idx === WEEKLY_DATA.length - 1) {
+          const xLbl = el('text', {
+            x: cx,
+            y: H - 10,
+            'text-anchor': 'middle',
+            'font-size': 9,
+            'font-family': 'JetBrains Mono, monospace',
+            fill: '#555555'
+          });
+          xLbl.textContent = d.week.slice(5);
+          svg.appendChild(xLbl);
+        }
+
+        function updateReadout() {
+          readoutEl.textContent =
+            'WEEK: ' + d.week +
+            ' \u2022 TOTAL: ' + String(d.sum).padStart(2, '0') +
+            ' \u2022 PEAK/DAY: ' + String(d.max).padStart(2, '0');
+        }
+
+        g.addEventListener('mouseenter', updateReadout);
+        g.addEventListener('focus', updateReadout);
+        svg.appendChild(g);
+      });
+
+      // Trend polyline
+      svg.appendChild(el('polyline', {
+        fill: 'none',
+        stroke: '#000000',
+        'stroke-width': 1.5,
+        points: polyPts.join(' ')
+      }));
+
+      // Optional live GitHub profile refresh on click
+      const syncBtn = document.getElementById('syncBtn');
+      const metaReposEl = document.getElementById('metaRepos');
+      const subReposEl = document.getElementById('subRepos');
+
+      syncBtn.addEventListener('click', function () {
+        syncBtn.textContent = 'SYNCING...';
+        fetch('https://api.github.com/users/ngkbthg')
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (typeof data.public_repos === 'number') {
+              const count = String(data.public_repos).padStart(2, '0');
+              metaReposEl.textContent = count;
+              subReposEl.textContent = count;
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            syncBtn.textContent = 'SYNC: ' + today + ' \u2022 LIVE';
+          })
+          .catch(function () {
+            syncBtn.textContent = 'SYNC: 2026-12-15 \u2022 LOCAL';
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
