@@ -7,14 +7,14 @@
   <meta name="description" content="Tien Duc (@ngkbthg) — Hexboard IME, Gruvbox Stylus CSS, Linux dotfiles, and Android patches." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #F8F7F2;
       --ink: #000000;
       --muted: #555555;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-pixel: 'Silkscreen', 'JetBrains Mono', monospace;
+      --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-pixel: 'Silkscreen', 'Roboto Mono', monospace;
     }
 
     *, *::before, *::after {
@@ -220,12 +220,13 @@
 
     .hero-kpi {
       font-family: var(--font-pixel);
-      font-size: clamp(4.5rem, 10vw, 8.5rem);
+      font-size: clamp(2.5rem, 6.2vw, 5.2rem);
       line-height: 0.92;
       font-weight: 400;
       letter-spacing: -0.02em;
       color: var(--ink);
       margin: 4px 0;
+      white-space: nowrap;
     }
 
     .hero-sub {
@@ -774,8 +775,8 @@
         </div>
 
         <div class="hero-center">
-          <div class="micro">ANNUAL CONTRIBUTIONS &bull; 2026</div>
-          <div id="heroKpi" class="hero-kpi num">42</div>
+          <div id="heroClockMeta" class="micro num">LOCAL TIME &bull; LIVE CLOCK</div>
+          <div id="heroKpi" class="hero-kpi num">--:--:--</div>
           <div class="hero-sub">
             HEXBOARD IME &bull; GRUVBOX STYLUS CSS &bull; LINUX DOTFILES &bull; ANDROID PATCHES
           </div>
@@ -1037,7 +1038,7 @@
         </div>
 
         <div class="receipt-colophon">
-          *** END OF RECEIPT &bull; 0PX RADIUS &bull; STRICT MONOCHROME ***
+          [END]
         </div>
       </div>
     </footer>
@@ -1167,7 +1168,7 @@
           y: y + 3,
           'text-anchor': 'end',
           'font-size': 9,
-          'font-family': 'JetBrains Mono, monospace',
+          'font-family': 'Roboto Mono, monospace',
           fill: '#555555'
         });
         label.textContent = String(tick).padStart(2, '0');
@@ -1239,7 +1240,7 @@
             y: H - 10,
             'text-anchor': 'middle',
             'font-size': 9,
-            'font-family': 'JetBrains Mono, monospace',
+            'font-family': 'Roboto Mono, monospace',
             fill: '#555555'
           });
           xLbl.textContent = d.week.slice(5);
@@ -1270,6 +1271,29 @@
       const syncBtn = document.getElementById('syncBtn');
       const metaReposEl = document.getElementById('metaRepos');
       const subReposEl = document.getElementById('subRepos');
+      const heroKpiEl = document.getElementById('heroKpi');
+      const heroClockMetaEl = document.getElementById('heroClockMeta');
+
+      function updateLiveClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const mo = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const offsetMin = -now.getTimezoneOffset();
+        const sign = offsetMin >= 0 ? '+' : '-';
+        const absMin = Math.abs(offsetMin);
+        const offH = String(Math.floor(absMin / 60)).padStart(2, '0');
+        const offM = String(absMin % 60).padStart(2, '0');
+        if (heroKpiEl) heroKpiEl.textContent = hh + ':' + mm + ':' + ss;
+        if (heroClockMetaEl) {
+          heroClockMetaEl.textContent = yyyy + '-' + mo + '-' + dd + ' \u2022 UTC' + sign + offH + ':' + offM + ' \u2022 LIVE';
+        }
+      }
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
 
       syncBtn.addEventListener('click', function () {
         syncBtn.textContent = 'SYNCING...';
