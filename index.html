@@ -406,43 +406,71 @@
       color: var(--ink);
     }
 
-    .chart-wrap {
+    /* RIGHT CELL: MINESWEEPER */
+    .ms-board-wrap {
       width: 100%;
       border: 1px solid var(--ink);
-      padding: 10px 8px 6px 8px;
-      background-color: var(--bg);
+      background-color: var(--ink);
+      overflow-x: auto;
     }
 
-    .chart-svg {
-      display: block;
+    .ms-board {
+      display: grid;
+      gap: 1px;
+      background-color: var(--ink);
       width: 100%;
-      height: auto;
     }
 
-    .chart-col-group {
-      cursor: pointer;
+    .ms-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      padding: 0;
+      line-height: 1;
     }
 
-    .chart-col-bg {
-      fill: transparent;
+    .ms-cell:hover,
+    .ms-cell:focus-visible {
+      background-color: var(--ink);
+      color: var(--bg);
+      outline: none;
     }
 
-    .chart-col-group:hover .chart-col-bg,
-    .chart-col-group:focus .chart-col-bg {
-      fill: #000000;
-      fill-opacity: 0.08;
+    .ms-cell.is-open {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-weight: 800;
     }
 
-    .chart-footer-strip {
+    .ms-cell.is-open:hover,
+    .ms-cell.is-open:focus-visible {
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .ms-cell.is-flag,
+    .ms-cell.is-mine {
+      background-color: var(--ink);
+      color: var(--bg);
+      font-weight: 800;
+    }
+
+    .ms-footer {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding-top: 8px;
       border-top: 1px solid var(--ink);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
     }
 
     /* 3.5 GOLTAB INTERACTIVE SECTION */
@@ -739,7 +767,7 @@
         <span aria-hidden="true">&bull;</span>
         <a href="#domains">DOMAINS</a>
         <span aria-hidden="true">&bull;</span>
-        <a href="#telemetry">TELEMETRY</a>
+        <a href="#minesweeper">MINESWEEPER</a>
         <span aria-hidden="true">&bull;</span>
         <a href="#goltab">GOLTAB</a>
         <span aria-hidden="true">&bull;</span>
@@ -827,7 +855,7 @@
     </section>
 
     <!-- 3. MIDDLE SPLIT SECTION -->
-    <section class="split-mid" aria-label="Domains and Telemetry">
+    <section class="split-mid" aria-label="Domains and Minesweeper">
       <!-- LEFT CELL: STATE PILLS, FORMULAS, REPO LEDGER -->
       <div id="domains" class="cell">
         <div class="section-head">
@@ -852,22 +880,26 @@
         <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
       </div>
 
-      <!-- RIGHT CELL: CANDLESTICK / ACTIVITY TELEMETRY -->
-      <div id="telemetry" class="chart-cell">
+      <!-- RIGHT CELL: INTERACTIVE MINESWEEPER -->
+      <div id="minesweeper" class="chart-cell">
         <div class="section-head" style="margin-bottom: 0;">
-          <span class="micro">CONTRIBUTION TELEMETRY &bull; 20-WEEK WINDOW (AUG&ndash;DEC 2026)</span>
-          <span id="chartReadout" class="chart-readout num">WEEK: &mdash; &bull; TOTAL: &mdash; &bull; PEAK/DAY: &mdash;</span>
+          <span class="micro">MINESWEEPER // E-INK LEDGER &bull; L-CLICK REVEAL &bull; R-CLICK FLAG</span>
+          <span id="msReadout" class="chart-readout num">MINES: 16 &bull; TIME: 000S &bull; STATE: READY</span>
         </div>
 
-        <div class="chart-wrap">
-          <svg id="activityChart" class="chart-svg" viewBox="0 0 640 260" role="img" aria-label="20-week GitHub contribution candlestick chart"></svg>
+        <div class="ms-board-wrap">
+          <div id="msBoard" class="ms-board" role="grid" aria-label="Minesweeper board"></div>
         </div>
 
-        <div class="chart-footer-strip num">
-          <span>PEAK WK: 18</span>
-          <span>PEAK DAY: 11</span>
-          <span>ACTIVE WKS: 07/20</span>
-          <span>TOTAL: 42</span>
+        <div class="ms-footer">
+          <div class="gol-controls">
+            <button class="gol-btn ms-diff" data-preset="easy" type="button">9X9 [10]</button>
+            <button class="gol-btn ms-diff is-active" data-preset="medium" type="button">12X9 [16]</button>
+            <button class="gol-btn ms-diff" data-preset="hard" type="button">16X10 [28]</button>
+            <button id="msFlagBtn" class="gol-btn" type="button">FLAG: OFF</button>
+            <button id="msResetBtn" class="gol-btn" type="button">RESET</button>
+          </div>
+          <span class="micro">SAFE 1ST CLICK &bull; CHORD ENABLED</span>
         </div>
       </div>
     </section>
@@ -1058,29 +1090,6 @@
         { name: 'goltab', lang: 'JS', pushed: '2026-10-29', domain: 'DOTFILES', stars: 0 }
       ];
 
-      const WEEKLY_DATA = [
-        { week: '2026-08-02', sum: 18, max: 11 },
-        { week: '2026-08-09', sum: 0, max: 0 },
-        { week: '2026-08-16', sum: 0, max: 0 },
-        { week: '2026-08-23', sum: 1, max: 1 },
-        { week: '2026-08-30', sum: 0, max: 0 },
-        { week: '2026-09-06', sum: 0, max: 0 },
-        { week: '2026-09-13', sum: 0, max: 0 },
-        { week: '2026-09-20', sum: 0, max: 0 },
-        { week: '2026-09-27', sum: 0, max: 0 },
-        { week: '2026-10-04', sum: 0, max: 0 },
-        { week: '2026-10-11', sum: 0, max: 0 },
-        { week: '2026-10-18', sum: 0, max: 0 },
-        { week: '2026-10-25', sum: 1, max: 1 },
-        { week: '2026-11-01', sum: 0, max: 0 },
-        { week: '2026-11-08', sum: 0, max: 0 },
-        { week: '2026-11-15', sum: 0, max: 0 },
-        { week: '2026-11-22', sum: 1, max: 1 },
-        { week: '2026-11-29', sum: 1, max: 1 },
-        { week: '2026-12-06', sum: 7, max: 5 },
-        { week: '2026-12-13', sum: 10, max: 7 }
-      ];
-
       const ledgerEl = document.getElementById('repoLedger');
       const countBadgeEl = document.getElementById('repoCountBadge');
       const filterBtns = document.querySelectorAll('.filter-pill');
@@ -1129,143 +1138,237 @@
 
       renderRepos('ALL');
 
-      // RENDER MONOCHROME CANDLESTICK + POLYLINE CHART
-      const svg = document.getElementById('activityChart');
-      const readoutEl = document.getElementById('chartReadout');
-      const NS = 'http://www.w3.org/2000/svg';
+      // MINESWEEPER (STRICT MONOCHROME E-INK)
+      (function initMinesweeper() {
+        const boardEl = document.getElementById('msBoard');
+        const readoutEl = document.getElementById('msReadout');
+        const flagBtn = document.getElementById('msFlagBtn');
+        const resetBtn = document.getElementById('msResetBtn');
+        const diffBtns = document.querySelectorAll('.ms-diff');
+        if (!boardEl) return;
 
-      function el(tag, attrs) {
-        const node = document.createElementNS(NS, tag);
-        Object.keys(attrs).forEach(function (k) {
-          node.setAttribute(k, String(attrs[k]));
-        });
-        return node;
-      }
+        const PRESETS = {
+          easy: { cols: 9, rows: 9, mines: 10 },
+          medium: { cols: 12, rows: 9, mines: 16 },
+          hard: { cols: 16, rows: 10, mines: 28 }
+        };
 
-      const pad = { top: 18, right: 16, bottom: 32, left: 36 };
-      const W = 640;
-      const H = 260;
-      const plotW = W - pad.left - pad.right;
-      const plotH = H - pad.top - pad.bottom;
-      const maxVal = 20;
-      const stepX = plotW / WEEKLY_DATA.length;
+        let preset = PRESETS.medium;
+        let mines = new Uint8Array(0);
+        let counts = new Uint8Array(0);
+        let state = new Uint8Array(0); // 0 hidden, 1 open, 2 flagged
+        let firstClick = true;
+        let status = 'READY'; // READY, ACTIVE, CLEARED, DETONATED
+        let flagMode = false;
+        let seconds = 0;
+        let timerId = 0;
+        let hitIdx = -1;
 
-      // Y-axis ticks & dashed horizontal gridlines
-      [0, 5, 10, 15, 20].forEach(function (tick) {
-        const y = pad.top + plotH - (tick / maxVal) * plotH;
-        svg.appendChild(el('line', {
-          x1: pad.left,
-          y1: y,
-          x2: W - pad.right,
-          y2: y,
-          stroke: tick === 0 ? '#000000' : '#555555',
-          'stroke-width': 1,
-          'stroke-dasharray': tick === 0 ? 'none' : '2,3'
-        }));
-
-        const label = el('text', {
-          x: pad.left - 6,
-          y: y + 3,
-          'text-anchor': 'end',
-          'font-size': 9,
-          'font-family': 'Roboto Mono, monospace',
-          fill: '#555555'
-        });
-        label.textContent = String(tick).padStart(2, '0');
-        svg.appendChild(label);
-      });
-
-      // Y-axis vertical spine
-      svg.appendChild(el('line', {
-        x1: pad.left,
-        y1: pad.top,
-        x2: pad.left,
-        y2: pad.top + plotH,
-        stroke: '#000000',
-        'stroke-width': 1
-      }));
-
-      // Polyline points for weekly sum trend
-      const polyPts = [];
-
-      WEEKLY_DATA.forEach(function (d, idx) {
-        const cx = pad.left + stepX * idx + stepX / 2;
-        const sumY = pad.top + plotH - (d.sum / maxVal) * plotH;
-        const maxY = pad.top + plotH - (d.max / maxVal) * plotH;
-        const baseY = pad.top + plotH;
-        polyPts.push(cx.toFixed(1) + ',' + sumY.toFixed(1));
-
-        const g = el('g', {
-          class: 'chart-col-group',
-          tabindex: 0,
-          'aria-label': d.week + ' total ' + d.sum + ' peak ' + d.max
-        });
-
-        // Hover hit target
-        g.appendChild(el('rect', {
-          class: 'chart-col-bg',
-          x: pad.left + stepX * idx,
-          y: pad.top,
-          width: stepX,
-          height: plotH
-        }));
-
-        // Daily max wick (thin 1px vertical line)
-        if (d.max > 0) {
-          g.appendChild(el('line', {
-            x1: cx,
-            y1: baseY,
-            x2: cx,
-            y2: maxY,
-            stroke: '#000000',
-            'stroke-width': 1
-          }));
+        function stopTimer() {
+          if (timerId) { clearInterval(timerId); timerId = 0; }
         }
 
-        // Weekly sum candle body
-        const barW = Math.max(8, stepX * 0.44);
-        const barH = d.sum > 0 ? Math.max(2, baseY - sumY) : 1;
-        g.appendChild(el('rect', {
-          x: cx - barW / 2,
-          y: d.sum > 0 ? sumY : baseY - 1,
-          width: barW,
-          height: barH,
-          fill: d.sum > 0 ? '#000000' : '#555555'
-        }));
-
-        // X-axis labels every 4 weeks + last week
-        if (idx % 4 === 0 || idx === WEEKLY_DATA.length - 1) {
-          const xLbl = el('text', {
-            x: cx,
-            y: H - 10,
-            'text-anchor': 'middle',
-            'font-size': 9,
-            'font-family': 'Roboto Mono, monospace',
-            fill: '#555555'
-          });
-          xLbl.textContent = d.week.slice(5);
-          svg.appendChild(xLbl);
+        function startTimer() {
+          stopTimer();
+          timerId = setInterval(function () {
+            if (status === 'ACTIVE' && seconds < 999) {
+              seconds++;
+              updateReadout();
+            }
+          }, 1000);
         }
 
         function updateReadout() {
+          let flags = 0;
+          for (let i = 0; i < state.length; i++) if (state[i] === 2) flags++;
+          const rem = preset.mines - flags;
+          const remStr = (rem < 0 ? '-' : '') + String(Math.abs(rem)).padStart(2, '0');
           readoutEl.textContent =
-            'WEEK: ' + d.week +
-            ' \u2022 TOTAL: ' + String(d.sum).padStart(2, '0') +
-            ' \u2022 PEAK/DAY: ' + String(d.max).padStart(2, '0');
+            'MINES: ' + remStr +
+            ' \u2022 TIME: ' + String(seconds).padStart(3, '0') + 'S' +
+            ' \u2022 STATE: ' + status;
         }
 
-        g.addEventListener('mouseenter', updateReadout);
-        g.addEventListener('focus', updateReadout);
-        svg.appendChild(g);
-      });
+        function neighbors(idx) {
+          const x = idx % preset.cols;
+          const y = Math.floor(idx / preset.cols);
+          const list = [];
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const nx = x + dx, ny = y + dy;
+              if (nx >= 0 && nx < preset.cols && ny >= 0 && ny < preset.rows) {
+                list.push(ny * preset.cols + nx);
+              }
+            }
+          }
+          return list;
+        }
 
-      // Trend polyline
-      svg.appendChild(el('polyline', {
-        fill: 'none',
-        stroke: '#000000',
-        'stroke-width': 1.5,
-        points: polyPts.join(' ')
-      }));
+        function placeMines(safeIdx) {
+          const total = preset.cols * preset.rows;
+          const excluded = new Set([safeIdx].concat(neighbors(safeIdx)));
+          const pool = [];
+          for (let i = 0; i < total; i++) {
+            if (!excluded.has(i)) pool.push(i);
+          }
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+          }
+          mines.fill(0);
+          counts.fill(0);
+          for (let k = 0; k < Math.min(preset.mines, pool.length); k++) {
+            mines[pool[k]] = 1;
+          }
+          for (let i = 0; i < total; i++) {
+            if (mines[i]) continue;
+            let c = 0;
+            neighbors(i).forEach(function (n) { c += mines[n]; });
+            counts[i] = c;
+          }
+        }
+
+        function checkWin() {
+          const total = preset.cols * preset.rows;
+          let opened = 0;
+          for (let i = 0; i < total; i++) if (state[i] === 1) opened++;
+          if (opened === total - preset.mines) {
+            status = 'CLEARED';
+            stopTimer();
+            for (let i = 0; i < total; i++) if (mines[i]) state[i] = 2;
+          }
+        }
+
+        function revealFrom(startIdx) {
+          const queue = [startIdx];
+          while (queue.length) {
+            const idx = queue.shift();
+            if (state[idx] !== 0) continue;
+            if (mines[idx]) {
+              status = 'DETONATED';
+              hitIdx = idx;
+              stopTimer();
+              for (let i = 0; i < mines.length; i++) {
+                if (mines[i]) state[i] = 1;
+              }
+              return;
+            }
+            state[idx] = 1;
+            if (counts[idx] === 0) {
+              neighbors(idx).forEach(function (n) {
+                if (state[n] === 0) queue.push(n);
+              });
+            }
+          }
+          checkWin();
+        }
+
+        function handleReveal(idx) {
+          if (status === 'CLEARED' || status === 'DETONATED') return;
+          if (state[idx] === 2) return;
+          if (firstClick) {
+            firstClick = false;
+            status = 'ACTIVE';
+            placeMines(idx);
+            startTimer();
+          }
+          if (state[idx] === 1) {
+            if (counts[idx] > 0) {
+              const adj = neighbors(idx);
+              let adjFlags = 0;
+              adj.forEach(function (n) { if (state[n] === 2) adjFlags++; });
+              if (adjFlags === counts[idx]) {
+                adj.forEach(function (n) { if (state[n] === 0) revealFrom(n); });
+              }
+            }
+          } else {
+            revealFrom(idx);
+          }
+          render();
+          updateReadout();
+        }
+
+        function handleFlag(idx) {
+          if (status === 'CLEARED' || status === 'DETONATED') return;
+          if (state[idx] === 1) return;
+          state[idx] = state[idx] === 2 ? 0 : 2;
+          render();
+          updateReadout();
+        }
+
+        function render() {
+          const cells = boardEl.children;
+          for (let i = 0; i < state.length; i++) {
+            const btn = cells[i];
+            btn.className = 'ms-cell';
+            if (state[i] === 0) {
+              btn.textContent = '\u00B7';
+            } else if (state[i] === 2) {
+              btn.classList.add('is-flag');
+              btn.textContent = 'F';
+            } else if (mines[i]) {
+              btn.classList.add('is-mine');
+              btn.textContent = i === hitIdx ? 'X' : '*';
+            } else {
+              btn.classList.add('is-open');
+              btn.textContent = counts[i] ? String(counts[i]) : '';
+            }
+          }
+        }
+
+        function resetGame() {
+          stopTimer();
+          const total = preset.cols * preset.rows;
+          mines = new Uint8Array(total);
+          counts = new Uint8Array(total);
+          state = new Uint8Array(total);
+          firstClick = true;
+          status = 'READY';
+          seconds = 0;
+          hitIdx = -1;
+
+          boardEl.style.gridTemplateColumns = 'repeat(' + preset.cols + ', minmax(0, 1fr))';
+          boardEl.innerHTML = '';
+          for (let i = 0; i < total; i++) {
+            (function (idx) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'ms-cell';
+              btn.textContent = '\u00B7';
+              btn.setAttribute('aria-label', 'Cell ' + (idx + 1));
+              btn.addEventListener('click', function () {
+                if (flagMode) handleFlag(idx);
+                else handleReveal(idx);
+              });
+              btn.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                handleFlag(idx);
+              });
+              boardEl.appendChild(btn);
+            })(i);
+          }
+          updateReadout();
+        }
+
+        diffBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            diffBtns.forEach(function (b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+            preset = PRESETS[btn.getAttribute('data-preset')] || PRESETS.medium;
+            resetGame();
+          });
+        });
+
+        flagBtn.addEventListener('click', function () {
+          flagMode = !flagMode;
+          flagBtn.textContent = flagMode ? 'FLAG: ON' : 'FLAG: OFF';
+          flagBtn.classList.toggle('is-active', flagMode);
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+        resetGame();
+      })();
 
       // Optional live GitHub profile refresh on click
       const syncBtn = document.getElementById('syncBtn');
