@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NGKBTHG // TIEN DUC — E-INK INDEX</title>
-  <meta name="description" content="Tien Duc (@ngkbthg) — Android patching, custom Linux kernels, Stylus userstyles, and dotfiles." />
+  <meta name="description" content="Tien Duc (@ngkbthg) — Hexboard IME, Gruvbox Stylus CSS, Linux dotfiles, and Android patches." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -70,18 +70,25 @@
 
     /* OUTER BENTO FRAME */
     .bento-frame {
+      width: 100%;
       max-width: 1320px;
       margin: 0 auto;
       border: 1px solid var(--ink);
       background-color: var(--ink);
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1px;
+      overflow: hidden;
+    }
+
+    .bento-frame > * {
+      min-width: 0;
     }
 
     .cell {
       background-color: var(--bg);
       padding: 14px 16px;
+      min-width: 0;
     }
 
     /* 1. TOP HEADER BAR */
@@ -162,9 +169,16 @@
     }
 
     /* 2. HERO SECTION + 4-COL SUB-BAR */
+    #index {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
     .hero-grid {
       display: grid;
-      grid-template-columns: 220px 1fr 220px;
+      grid-template-columns: 220px minmax(0, 1fr) 220px;
       gap: 1px;
       background-color: var(--ink);
     }
@@ -176,6 +190,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
     }
 
     .meta-pair {
@@ -200,6 +215,7 @@
       justify-content: center;
       text-align: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .hero-kpi {
@@ -223,7 +239,7 @@
 
     .subbar-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1px;
       background-color: var(--ink);
     }
@@ -234,6 +250,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
 
     .subbar-num {
@@ -247,13 +264,14 @@
     /* 3. MIDDLE SPLIT SECTION (5FR / 7FR) */
     .split-mid {
       display: grid;
-      grid-template-columns: 5fr 7fr;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 1px;
       background-color: var(--ink);
     }
 
     .section-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -302,6 +320,7 @@
       line-height: 1.4;
       background-color: var(--bg);
       color: var(--ink);
+      max-width: 100%;
       overflow-x: auto;
       white-space: nowrap;
     }
@@ -312,12 +331,13 @@
 
     .repo-row {
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto;
       align-items: center;
       gap: 10px;
       padding: 7px 4px;
       border-bottom: 1px solid var(--ink);
       font-size: 11px;
+      min-width: 0;
       transition: background-color 0.08s linear, color 0.08s linear;
     }
 
@@ -338,6 +358,7 @@
 
     .repo-name {
       font-weight: 700;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -371,6 +392,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
 
     .chart-readout {
@@ -425,7 +447,7 @@
     /* 4. BOTTOM 4-CARD ROW */
     .cards-4 {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1px;
       background-color: var(--ink);
     }
@@ -437,6 +459,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+      min-width: 0;
     }
 
     .project-title {
@@ -485,7 +508,7 @@
     /* 5. FOOTER / LOG SECTION (7FR / 5FR) */
     .footer-split {
       display: grid;
-      grid-template-columns: 7fr 5fr;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 1px;
       background-color: var(--ink);
     }
@@ -525,6 +548,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
+      min-width: 0;
     }
 
     .receipt-head {
@@ -603,7 +627,7 @@
     /* RESPONSIVE */
     @media (max-width: 1024px) {
       .hero-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .hero-side {
         flex-direction: row;
@@ -611,11 +635,11 @@
       }
       .subbar-grid,
       .cards-4 {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .split-mid,
       .footer-split {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -625,7 +649,7 @@
       }
       .subbar-grid,
       .cards-4 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .topbar {
         flex-direction: column;
@@ -684,14 +708,14 @@
           <div class="micro">ANNUAL CONTRIBUTIONS &bull; 2026</div>
           <div id="heroKpi" class="hero-kpi num">42</div>
           <div class="hero-sub">
-            ANDROID PATCHING &bull; CUSTOM KERNELS &bull; STYLUS CSS &bull; LINUX DOTFILES
+            HEXBOARD IME &bull; GRUVBOX STYLUS CSS &bull; LINUX DOTFILES &bull; ANDROID PATCHES
           </div>
         </div>
 
         <div class="hero-side">
           <div class="meta-pair">
-            <span class="micro">PUBLIC REPOS</span>
-            <span id="metaRepos" class="meta-val num">11</span>
+            <span class="micro">INDEXED REPOS</span>
+            <span id="metaRepos" class="meta-val num">09</span>
           </div>
           <div class="meta-pair">
             <span class="micro">COMMITS (12M)</span>
@@ -699,7 +723,7 @@
           </div>
           <div class="meta-pair">
             <span class="micro">STARS EARNED</span>
-            <span class="meta-val num">03</span>
+            <span class="meta-val num">01</span>
           </div>
           <div class="meta-pair">
             <span class="micro">ACTIVITY</span>
@@ -710,24 +734,24 @@
 
       <div class="subbar-grid">
         <div class="subbar-cell">
-          <span class="micro">PUBLIC REPOS</span>
-          <span id="subRepos" class="subbar-num num">11</span>
-          <span class="micro">9 ORIGINAL &bull; 1 FORK &bull; 5 LANGS</span>
-        </div>
-        <div class="subbar-cell">
-          <span class="micro">MORPHE PATCHES</span>
-          <span class="subbar-num num">12</span>
-          <span class="micro">FB LITE v1.6.12 &bull; JAVA/KT</span>
-        </div>
-        <div class="subbar-cell">
-          <span class="micro">KERNEL TARGETS</span>
-          <span class="subbar-num num">02</span>
-          <span class="micro">EXYNOS 7885 &bull; MI439</span>
+          <span class="micro">HEXBOARD IME</span>
+          <span class="subbar-num num">01&#9733;</span>
+          <span class="micro">KOTLIN &bull; HEXAGONAL &bull; TELEX</span>
         </div>
         <div class="subbar-cell">
           <span class="micro">STYLUS THEMES</span>
           <span class="subbar-num num">03</span>
           <span class="micro">WIKI &bull; 4CHAN &bull; YOUTUBE</span>
+        </div>
+        <div class="subbar-cell">
+          <span class="micro">DOTFILES</span>
+          <span class="subbar-num num">01</span>
+          <span class="micro">LINUX RICE &bull; GRUVBOX CSS</span>
+        </div>
+        <div class="subbar-cell">
+          <span class="micro">INDEXED REPOS</span>
+          <span id="subRepos" class="subbar-num num">09</span>
+          <span class="micro">KOTLIN &bull; CSS &bull; JAVA &bull; C &bull; SH</span>
         </div>
       </div>
     </section>
@@ -738,21 +762,21 @@
       <div id="domains" class="cell">
         <div class="section-head">
           <span class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</span>
-          <span id="repoCountBadge" class="micro num">SHOWING 11/11</span>
+          <span id="repoCountBadge" class="micro num">SHOWING 09/09</span>
         </div>
 
         <div class="pill-row" role="tablist" aria-label="Filter repositories by domain">
-          <button class="filter-pill is-active" data-domain="ALL" type="button">ALL [11]</button>
+          <button class="filter-pill is-active" data-domain="ALL" type="button">ALL [09]</button>
           <button class="filter-pill" data-domain="ANDROID" type="button">ANDROID</button>
-          <button class="filter-pill" data-domain="KERNEL" type="button">KERNEL</button>
           <button class="filter-pill" data-domain="STYLUS" type="button">STYLUS</button>
-          <button class="filter-pill" data-domain="CONFIG" type="button">CONFIG</button>
+          <button class="filter-pill" data-domain="DOTFILES" type="button">DOTFILES</button>
+          <button class="filter-pill" data-domain="KERNEL" type="button">KERNEL</button>
         </div>
 
         <div class="formula-stack">
-          <div class="formula-box">KERNEL_CI := (ReSukiSU &oplus; SUSFS) &rarr; GHA &rArr; boot.img</div>
-          <div class="formula-box">MORPHE_FX := APK(fb.lite) &cap; {&minus;ADS, +SYSFONT, +SEEK}</div>
+          <div class="formula-box">HEXBOARD  := Kotlin(IME) &cap; {HexGrid &oplus; ViTelex}</div>
           <div class="formula-box">STYLUS_UI := GruvboxDarkMed(Wiki &cup; 4chan &cup; YT)</div>
+          <div class="formula-box">DOTFILES  := Sync(LinuxRice &oplus; GruvboxCSS) &rarr; $HOME</div>
         </div>
 
         <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
@@ -782,39 +806,7 @@
     <section id="projects" class="cards-4" aria-label="Featured Projects">
       <article class="project-card">
         <div>
-          <div class="micro">01 &bull; MORPHE PATCHES</div>
-          <a class="project-title" href="https://github.com/ngkbthg/facebook-lite-morphe" target="_blank" rel="noopener noreferrer">
-            FACEBOOK-LITE-MORPHE
-          </a>
-          <p class="project-desc">
-            12 patches for com.facebook.lite (v1.6.12): hide sponsored posts, system font, video seek bar, clone install, disable in-app browser.
-          </p>
-        </div>
-        <div class="card-footer">
-          <div class="micro num">12/12 PATCHES &bull; JAVA</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div>
-          <div class="micro">02 &bull; KERNEL &amp; ROOT</div>
-          <a class="project-title" href="https://github.com/ngkbthg/kernel_samsung_a7y18lte_resukisu_susfs" target="_blank" rel="noopener noreferrer">
-            BAKASU + SUSFS
-          </a>
-          <p class="project-desc">
-            Custom Android kernels and GitHub Actions builders for Galaxy A7 2018 (a7y18lte / Exynos 7885) and Redmi 8A (mi439).
-          </p>
-        </div>
-        <div class="card-footer">
-          <div class="micro num">02 TARGETS &bull; C / SH</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 85%;"></div></div>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div>
-          <div class="micro">03 &bull; ANDROID IME</div>
+          <div class="micro">01 &bull; ANDROID IME</div>
           <a class="project-title" href="https://github.com/ngkbthg/hexboard" target="_blank" rel="noopener noreferrer">
             HEXBOARD
           </a>
@@ -823,24 +815,56 @@
           </p>
         </div>
         <div class="card-footer">
-          <div class="micro num">KOTLIN &bull; 01&#9733; &bull; FORK</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 75%;"></div></div>
+          <div class="micro num">KOTLIN &bull; 01&#9733; &bull; TELEX</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
         </div>
       </article>
 
       <article class="project-card">
         <div>
-          <div class="micro">04 &bull; STYLUS &amp; RICE</div>
-          <a class="project-title" href="https://github.com/ngkbthg/dotfiles" target="_blank" rel="noopener noreferrer">
-            GRUVBOX + DOTFILES
+          <div class="micro">02 &bull; STYLUS CSS</div>
+          <a class="project-title" href="https://github.com/ngkbthg/wikipedia-gruvbox-material-css" target="_blank" rel="noopener noreferrer">
+            GRUVBOX STYLUS SUITE
           </a>
           <p class="project-desc">
-            Gruvbox Material Dark Medium userstyles for Wikipedia, 4chan, and YouTube paired with personal dotfiles &amp; GLSL shaders.
+            Cohesive Gruvbox Material Dark Medium Stylus themes for Wikipedia, 4chan, and YouTube.
           </p>
         </div>
         <div class="card-footer">
-          <div class="micro num">05 REPOS &bull; CSS / GLSL</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 92%;"></div></div>
+          <div class="micro num">03 THEMES &bull; CSS</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 95%;"></div></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div>
+          <div class="micro">03 &bull; SYSTEM CONFIG</div>
+          <a class="project-title" href="https://github.com/ngkbthg/dotfiles" target="_blank" rel="noopener noreferrer">
+            PERSONAL DOTFILES
+          </a>
+          <p class="project-desc">
+            Personal Linux dotfiles and custom CSS desktop rice configuration.
+          </p>
+        </div>
+        <div class="card-footer">
+          <div class="micro num">DOTFILES &bull; CSS</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 90%;"></div></div>
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div>
+          <div class="micro">04 &bull; PATCHES &amp; KERNELS</div>
+          <a class="project-title" href="https://github.com/ngkbthg/facebook-lite-morphe" target="_blank" rel="noopener noreferrer">
+            MORPHE + SUSFS
+          </a>
+          <p class="project-desc">
+            12 Facebook Lite Morphe patches (v1.6.12) plus ReSukiSU/BakaSU + SUSFS kernels for Exynos 7885 &amp; Mi439.
+          </p>
+        </div>
+        <div class="card-footer">
+          <div class="micro num">12 PATCHES &bull; 02 KERNELS</div>
+          <div class="progress-track"><div class="progress-fill" style="width: 80%;"></div></div>
         </div>
       </article>
     </section>
@@ -854,8 +878,8 @@
         </div>
         <div class="log-list">
           <div class="log-row">
-            <span class="log-step">01 | FACEBOOK-LITE-MORPHE</span>
-            <span class="micro num">2026-12-15 &bull; JAVA &bull; v1.6.12</span>
+            <span class="log-step">01 | HEXBOARD TELEX IME</span>
+            <span class="micro num">2026-12-09 &bull; KOTLIN &bull; 1&#9733;</span>
           </div>
           <div class="log-row">
             <span class="log-step">02 | WIKIPEDIA-GRUVBOX-CSS</span>
@@ -870,8 +894,8 @@
             <span class="micro num">2026-12-11 &bull; CSS &bull; CONFIG</span>
           </div>
           <div class="log-row">
-            <span class="log-step">05 | HEXBOARD TELEX IME</span>
-            <span class="micro num">2026-12-09 &bull; KOTLIN &bull; 1&#9733;</span>
+            <span class="log-step">05 | FACEBOOK-LITE-MORPHE</span>
+            <span class="micro num">2026-12-15 &bull; JAVA &bull; v1.6.12</span>
           </div>
           <div class="log-row">
             <span class="log-step">06 | MI439 &amp; A7Y18LTE KERNELS</span>
@@ -896,16 +920,16 @@
             <span class="receipt-v">@NGKBTHG</span>
           </div>
           <div class="receipt-kv">
-            <span class="receipt-k">PUBLIC REPOS</span>
-            <span class="receipt-v num">11</span>
+            <span class="receipt-k">INDEXED REPOS</span>
+            <span class="receipt-v num">09</span>
+          </div>
+          <div class="receipt-kv">
+            <span class="receipt-k">FOCUS</span>
+            <span class="receipt-v">HEXBOARD / STYLUS / DOTFILES</span>
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">STACK</span>
-            <span class="receipt-v">C / JAVA / KT / CSS / SH / JS</span>
-          </div>
-          <div class="receipt-kv">
-            <span class="receipt-k">MODE</span>
-            <span class="receipt-v">E-INK THERMAL BRUTALIST</span>
+            <span class="receipt-v">KOTLIN / CSS / JAVA / C / SH / JS</span>
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">DEPLOY</span>
@@ -928,17 +952,15 @@
   <script>
     (function () {
       const PUBLIC_REPOS = [
-        { name: 'facebook-lite-morphe', lang: 'JAVA', pushed: '2026-12-15', domain: 'ANDROID', stars: 0 },
+        { name: 'hexboard', lang: 'KOTLIN', pushed: '2026-12-09', domain: 'ANDROID', stars: 1 },
         { name: 'wikipedia-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
         { name: '4chan-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
         { name: 'youtube-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
-        { name: 'dotfiles', lang: 'CSS', pushed: '2026-12-11', domain: 'CONFIG', stars: 0 },
-        { name: 'hexboard', lang: 'KOTLIN', pushed: '2026-12-09', domain: 'ANDROID', stars: 1 },
+        { name: 'dotfiles', lang: 'CSS', pushed: '2026-12-11', domain: 'DOTFILES', stars: 0 },
+        { name: 'facebook-lite-morphe', lang: 'JAVA', pushed: '2026-12-15', domain: 'ANDROID', stars: 0 },
         { name: 'mi439-bakasu-susfs', lang: 'SHELL', pushed: '2026-12-03', domain: 'KERNEL', stars: 0 },
         { name: 'kernel_samsung_a7y18lte_resukisu_susfs', lang: 'C', pushed: '2026-11-27', domain: 'KERNEL', stars: 0 },
-        { name: 'sukisu-susfs-a7y18lte', lang: 'TEXT', pushed: '2026-11-27', domain: 'KERNEL', stars: 1 },
-        { name: 'goltab', lang: 'JS', pushed: '2026-10-29', domain: 'CONFIG', stars: 0 },
-        { name: 'old-dotfiles', lang: 'GLSL', pushed: '2025-12-29', domain: 'CONFIG', stars: 1 }
+        { name: 'goltab', lang: 'JS', pushed: '2026-10-29', domain: 'DOTFILES', stars: 0 }
       ];
 
       const WEEKLY_DATA = [
