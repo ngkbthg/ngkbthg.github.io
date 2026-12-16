@@ -555,6 +555,42 @@
       flex-direction: column;
     }
 
+    .type-input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .type-input-label {
+      background-color: var(--ink);
+      color: var(--bg);
+      padding: 6px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .type-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 8px;
+      outline: none;
+    }
+
+    .type-input::placeholder {
+      color: var(--muted);
+    }
+
     .type-stack {
       display: flex;
       flex-direction: column;
@@ -1004,6 +1040,11 @@
         <div class="section-head">
           <span class="micro">PRESS START 2P // WEIGHT CASCADE</span>
           <span class="micro num">09 LINES &bull; BOLD&rarr;LIGHT</span>
+        </div>
+
+        <div class="type-input-wrap">
+          <label class="type-input-label" for="specimenInput">INPUT</label>
+          <input id="specimenInput" class="type-input" type="text" placeholder="ngkbthg" autocomplete="off" spellcheck="false" aria-label="Custom specimen text" />
         </div>
 
         <div class="type-stack">
@@ -1911,6 +1952,24 @@
 
         resize();
         sync();
+      })();
+
+      // SPECIMEN LIVE INPUT
+      (function initSpecimenInput() {
+        const inputEl = document.getElementById('specimenInput');
+        const lines = document.querySelectorAll('#specimen .type-line');
+        if (!inputEl || !lines.length) return;
+
+        function updateSpecimen() {
+          const raw = inputEl.value || 'ngkbthg';
+          const repeated = raw.repeat(Math.ceil(64 / raw.length));
+          lines.forEach(function (el) {
+            el.textContent = repeated;
+          });
+        }
+
+        inputEl.addEventListener('input', updateSpecimen);
+        updateSpecimen();
       })();
     })();
   </script>
