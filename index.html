@@ -567,24 +567,25 @@
 
     .type-line {
       font-family: var(--font-pixel);
-      font-size: 15px;
-      line-height: 1.45;
-      letter-spacing: 0.02em;
+      font-size: 16px;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       user-select: none;
+      paint-order: fill stroke;
     }
 
-    .tw-1 { -webkit-text-stroke: 0.9px var(--ink); opacity: 1; }
-    .tw-2 { -webkit-text-stroke: 0.45px var(--ink); opacity: 0.95; }
-    .tw-3 { opacity: 0.85; }
-    .tw-4 { opacity: 0.72; }
-    .tw-5 { opacity: 0.58; }
-    .tw-6 { opacity: 0.44; }
-    .tw-7 { opacity: 0.31; }
-    .tw-8 { opacity: 0.20; }
-    .tw-9 { opacity: 0.10; }
+    .tw-1 { -webkit-text-stroke: 1.4px var(--ink); }
+    .tw-2 { -webkit-text-stroke: 1.0px var(--ink); }
+    .tw-3 { -webkit-text-stroke: 0.65px var(--ink); }
+    .tw-4 { -webkit-text-stroke: 0.3px var(--ink); }
+    .tw-5 { -webkit-text-stroke: 0px transparent; }
+    .tw-6 { -webkit-text-stroke: 0.25px var(--bg); }
+    .tw-7 { -webkit-text-stroke: 0.5px var(--bg); }
+    .tw-8 { -webkit-text-stroke: 0.75px var(--bg); }
+    .tw-9 { -webkit-text-stroke: 1.0px var(--bg); }
 
     .topo-wrap {
       width: 100%;
