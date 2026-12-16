@@ -17,6 +17,12 @@
       --font-pixel: 'Press Start 2P', 'Roboto Mono', monospace;
     }
 
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --ink: #F8F7F2;
+      --muted: #AAAAAA;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       border-radius: 0px;
@@ -147,6 +153,13 @@
       background-color: var(--ink);
       color: var(--bg);
       outline: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     .status-pill {
@@ -880,9 +893,14 @@
         <span aria-hidden="true">&bull;</span>
         <a href="#log">LOG</a>
       </nav>
-      <button id="syncBtn" class="status-pill num" type="button" title="Click to query live GitHub user stats">
-        SYNC: 2026-12-15 &bull; LOCAL
-      </button>
+      <div class="topbar-actions">
+        <button id="themeBtn" class="status-pill" type="button" aria-pressed="false" title="Toggle inverted monochrome dark mode">
+          THEME: LIGHT
+        </button>
+        <button id="syncBtn" class="status-pill num" type="button" title="Click to query live GitHub user stats">
+          SYNC: 2026-12-15 &bull; LOCAL
+        </button>
+      </div>
     </header>
 
     <!-- 2. HERO SECTION + 4-COLUMN SUB-BAR -->
@@ -1517,6 +1535,47 @@
         resetGame();
       })();
 
+      // THEME (STRICT MONOCHROME INVERT)
+      const themeBtn = document.getElementById('themeBtn');
+
+      function getThemeColors() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return isDark
+          ? { bg: '#000000', ink: '#F8F7F2', muted: '#AAAAAA', isDark: true }
+          : { bg: '#F8F7F2', ink: '#000000', muted: '#555555', isDark: false };
+      }
+
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        if (themeBtn) {
+          themeBtn.textContent = isDark ? 'THEME: DARK' : 'THEME: LIGHT';
+          themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        }
+        try {
+          localStorage.setItem('ngkbthg-theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+        window.dispatchEvent(new Event('themechange'));
+      }
+
+      (function initTheme() {
+        let saved = 'light';
+        try {
+          if (localStorage.getItem('ngkbthg-theme') === 'dark') saved = 'dark';
+        } catch (e) {}
+        applyTheme(saved);
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+          });
+        }
+      })();
+
       // Optional live GitHub profile refresh on click
       const syncBtn = document.getElementById('syncBtn');
       const metaReposEl = document.getElementById('metaRepos');
@@ -1604,6 +1663,21 @@
           if (!dirty) { dirty = true; requestAnimationFrame(draw); }
         }
 
+        function drawGridBg() {
+          if (!cv.width || !cv.height) return;
+          const c = getThemeColors();
+          img = document.createElement('canvas');
+          img.width = cv.width; img.height = cv.height;
+          const g = img.getContext('2d');
+          g.fillStyle = c.bg;
+          g.fillRect(0, 0, img.width, img.height);
+          g.fillStyle = c.muted;
+          g.globalAlpha = c.isDark ? 0.28 : 0.22;
+          for (let x = 0; x <= img.width; x += cell) g.fillRect(x, 0, gap, img.height);
+          for (let y = 0; y <= img.height; y += cell) g.fillRect(0, y, img.width, gap);
+          g.globalAlpha = 1;
+        }
+
         function resize() {
           const rect = cv.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
@@ -1623,16 +1697,7 @@
           }
           cols = nc; rows = nr; grid = ng; next = new Uint8Array(nc * nr);
 
-          img = document.createElement('canvas');
-          img.width = cv.width; img.height = cv.height;
-          const g = img.getContext('2d');
-          g.fillStyle = '#F8F7F2';
-          g.fillRect(0, 0, img.width, img.height);
-          g.fillStyle = '#555555';
-          g.globalAlpha = 0.22;
-          for (let x = 0; x <= img.width; x += cell) g.fillRect(x, 0, gap, img.height);
-          for (let y = 0; y <= img.height; y += cell) g.fillRect(0, y, img.width, gap);
-          g.globalAlpha = 1;
+          drawGridBg();
 
           if (first) {
             randomize(0.15, true);
@@ -1678,7 +1743,7 @@
           dirty = false;
           if (!img) return;
           ctx.drawImage(img, 0, 0);
-          ctx.fillStyle = '#000000';
+          ctx.fillStyle = getThemeColors().ink;
           const s = cell - 2 * gap;
           ctx.beginPath();
           for (let y = 0; y < rows; y++) {
@@ -1759,6 +1824,7 @@
           window.addEventListener('resize', resize);
         }
         document.addEventListener('visibilitychange', function () { sync(); wake(); });
+        window.addEventListener('themechange', function () { drawGridBg(); wake(); });
 
         window.addEventListener('keydown', function (e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1856,15 +1922,16 @@
             }
           }
 
+          const c = getThemeColors();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.fillStyle = '#F8F7F2';
+          ctx.fillStyle = c.bg;
           ctx.fillRect(0, 0, cssW, cssH);
 
           for (let l = 0; l < LEVELS; l++) {
             const iso = -1.35 + (2.7 * (l + 0.5)) / LEVELS;
             const isIndex = l % 3 === 0;
             ctx.beginPath();
-            ctx.strokeStyle = isIndex ? '#000000' : '#555555';
+            ctx.strokeStyle = isIndex ? c.ink : c.muted;
             ctx.lineWidth = isIndex ? 1.3 : 0.85;
             ctx.globalAlpha = isIndex ? 1 : 0.55;
 
@@ -1949,6 +2016,7 @@
           window.addEventListener('resize', resize);
         }
         document.addEventListener('visibilitychange', sync);
+        window.addEventListener('themechange', renderFrame);
 
         resize();
         sync();
