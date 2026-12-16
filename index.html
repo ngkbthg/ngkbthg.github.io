@@ -542,6 +542,72 @@
       outline: none;
     }
 
+    /* 3.6 TYPE SPECIMEN & TOPOLOGY SECTION */
+    .split-specimen {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 1px;
+      background-color: var(--ink);
+    }
+
+    .type-stack {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--ink);
+    }
+
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--ink);
+      min-width: 0;
+    }
+
+    .type-row.is-inverted {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .type-row.is-inverted .micro {
+      color: var(--bg);
+    }
+
+    .type-sample {
+      font-family: var(--font-pixel);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .tw-1 { font-size: 14px; color: var(--bg); -webkit-text-stroke: 0.6px var(--bg); }
+    .tw-2 { font-size: 13.5px; color: var(--ink); -webkit-text-stroke: 0.85px var(--ink); }
+    .tw-3 { font-size: 13px; color: var(--ink); -webkit-text-stroke: 0.5px var(--ink); }
+    .tw-4 { font-size: 12px; color: var(--ink); -webkit-text-stroke: 0.25px var(--ink); }
+    .tw-5 { font-size: 11px; color: var(--ink); opacity: 0.9; }
+    .tw-6 { font-size: 10.5px; color: var(--ink); opacity: 0.68; }
+    .tw-7 { font-size: 10px; color: var(--muted); opacity: 0.58; }
+    .tw-8 { font-size: 9px; color: var(--muted); opacity: 0.36; }
+
+    .topo-wrap {
+      width: 100%;
+      height: 320px;
+      border: 1px solid var(--ink);
+      background-color: var(--bg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    #topoCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     /* 4. BOTTOM 4-CARD ROW */
     .cards-4 {
       display: grid;
@@ -736,6 +802,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .split-mid,
+      .split-specimen,
       .footer-split {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -753,7 +820,8 @@
         flex-direction: column;
         align-items: flex-start;
       }
-      .gol-canvas-wrap {
+      .gol-canvas-wrap,
+      .topo-wrap {
         height: 240px;
       }
     }
@@ -775,6 +843,8 @@
         <a href="#minesweeper">MINESWEEPER</a>
         <span aria-hidden="true">&bull;</span>
         <a href="#goltab">GOLTAB</a>
+        <span aria-hidden="true">&bull;</span>
+        <a href="#specimen">SPECIMEN</a>
         <span aria-hidden="true">&bull;</span>
         <a href="#projects">PROJECTS</a>
         <span aria-hidden="true">&bull;</span>
@@ -931,6 +1001,69 @@
           <button id="golClear" class="gol-btn" type="button">CLEAR [C]</button>
         </div>
         <span class="micro">DRAG TO DRAW &bull; TOROIDAL B3/S23 &bull; AUTO-RESEED</span>
+      </div>
+    </section>
+
+    <!-- 3.6 PRESS START 2P SPECIMEN & FLOWING TOPOLOGY -->
+    <section id="specimen" class="split-specimen" aria-label="Press Start 2P Specimen and Flowing Topography">
+      <div class="cell">
+        <div class="section-head">
+          <span class="micro">PRESS START 2P // WEIGHT CASCADE</span>
+          <span class="micro num">08 LINES &bull; 900&rarr;200</span>
+        </div>
+
+        <div class="type-stack">
+          <div class="type-row is-inverted">
+            <span class="type-sample tw-1">NGKBTHG.IO</span>
+            <span class="micro num">900</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-2">E-INK INDEX</span>
+            <span class="micro num">800</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-3">HEXBOARD IME</span>
+            <span class="micro num">700</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-4">STYLUS CSS</span>
+            <span class="micro num">600</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-5">DOTFILES</span>
+            <span class="micro num">500</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-6">GOLTAB B3/S23</span>
+            <span class="micro num">400</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-7">0PX MONOCHROME</span>
+            <span class="micro num">300</span>
+          </div>
+          <div class="type-row">
+            <span class="type-sample tw-8">PRESS START 2P</span>
+            <span class="micro num">200</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-cell">
+        <div class="section-head" style="margin-bottom: 0;">
+          <span class="micro">TOPOGRAPHY // ISOLINE FIELD</span>
+          <span id="topoStats" class="chart-readout num">LVL: 10 &bull; PHASE: 00.00 &bull; FLOW</span>
+        </div>
+
+        <div class="topo-wrap">
+          <canvas id="topoCanvas" aria-label="Slowly flowing monochrome topological contour lines"></canvas>
+        </div>
+
+        <div class="gol-footer">
+          <div class="gol-controls">
+            <button id="topoToggle" class="gol-btn is-active" type="button">PAUSE</button>
+          </div>
+          <span class="micro">MARCHING SQUARES &bull; SLOW DRIFT &bull; 10 CONTOURS</span>
+        </div>
       </div>
     </section>
 
@@ -1631,6 +1764,179 @@
             grid.fill(0); hist = []; idle = 0; gen = 0; lastPop = 0; running = false; sync(); wake();
           }
         });
+
+        resize();
+        sync();
+      })();
+
+      // TOPOGRAPHY (MARCHING SQUARES ISOLINE FIELD)
+      (function initTopography() {
+        const cv = document.getElementById('topoCanvas');
+        const statsEl = document.getElementById('topoStats');
+        const toggleBtn = document.getElementById('topoToggle');
+        if (!cv) return;
+
+        const ctx = cv.getContext('2d', { alpha: false });
+        const STEP = 10;
+        const LEVELS = 10;
+        const EDGE_TABLE = [
+          [],
+          [[3, 2]],
+          [[2, 1]],
+          [[3, 1]],
+          [[0, 1]],
+          [[0, 1], [3, 2]],
+          [[0, 2]],
+          [[3, 0]],
+          [[3, 0]],
+          [[0, 2]],
+          [[0, 3], [1, 2]],
+          [[0, 1]],
+          [[3, 1]],
+          [[2, 1]],
+          [[3, 2]],
+          []
+        ];
+
+        let cssW = 0, cssH = 0, dpr = 1;
+        let gx = 0, gy = 0, vals = new Float32Array(0);
+        let phase = 0;
+        let running = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        let rafId = 0, lastFrame = 0;
+
+        function field(x, y, t) {
+          const nx = x * 0.011;
+          const ny = y * 0.013;
+          return (
+            Math.sin(nx * 1.4 + t) * Math.cos(ny * 1.2 - t * 0.7) +
+            0.55 * Math.sin(nx * 2.3 - ny * 1.7 + t * 0.6) +
+            0.35 * Math.cos(nx * 0.8 + ny * 2.6 + t * 0.4)
+          );
+        }
+
+        function resize() {
+          const rect = cv.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          dpr = window.devicePixelRatio || 1;
+          cssW = rect.width;
+          cssH = rect.height;
+          cv.width = Math.round(cssW * dpr);
+          cv.height = Math.round(cssH * dpr);
+          gx = Math.ceil(cssW / STEP) + 1;
+          gy = Math.ceil(cssH / STEP) + 1;
+          vals = new Float32Array(gx * gy);
+          renderFrame();
+        }
+
+        function interp(a, b, vA, vB, iso) {
+          const denom = vB - vA;
+          if (Math.abs(denom) < 1e-6) return (a + b) * 0.5;
+          return a + (iso - vA) * (b - a) / denom;
+        }
+
+        function renderFrame() {
+          if (!gx || !gy) return;
+          for (let j = 0; j < gy; j++) {
+            const y = j * STEP;
+            const row = j * gx;
+            for (let i = 0; i < gx; i++) {
+              vals[row + i] = field(i * STEP, y, phase);
+            }
+          }
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = '#F8F7F2';
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          for (let l = 0; l < LEVELS; l++) {
+            const iso = -1.35 + (2.7 * (l + 0.5)) / LEVELS;
+            const isIndex = l % 3 === 0;
+            ctx.beginPath();
+            ctx.strokeStyle = isIndex ? '#000000' : '#555555';
+            ctx.lineWidth = isIndex ? 1.3 : 0.85;
+            ctx.globalAlpha = isIndex ? 1 : 0.55;
+
+            for (let j = 0; j < gy - 1; j++) {
+              const y0 = j * STEP;
+              const y1 = y0 + STEP;
+              const r0 = j * gx;
+              const r1 = (j + 1) * gx;
+
+              for (let i = 0; i < gx - 1; i++) {
+                const v0 = vals[r0 + i];
+                const v1 = vals[r0 + i + 1];
+                const v2 = vals[r1 + i + 1];
+                const v3 = vals[r1 + i];
+
+                let mask = 0;
+                if (v0 >= iso) mask |= 8;
+                if (v1 >= iso) mask |= 4;
+                if (v2 >= iso) mask |= 2;
+                if (v3 >= iso) mask |= 1;
+                if (mask === 0 || mask === 15) continue;
+
+                const x0 = i * STEP;
+                const x1 = x0 + STEP;
+                const pts = [
+                  [interp(x0, x1, v0, v1, iso), y0],
+                  [x1, interp(y0, y1, v1, v2, iso)],
+                  [interp(x0, x1, v3, v2, iso), y1],
+                  [x0, interp(y0, y1, v0, v3, iso)]
+                ];
+
+                const segs = EDGE_TABLE[mask];
+                for (let s = 0; s < segs.length; s++) {
+                  const pA = pts[segs[s][0]];
+                  const pB = pts[segs[s][1]];
+                  ctx.moveTo(pA[0], pA[1]);
+                  ctx.lineTo(pB[0], pB[1]);
+                }
+              }
+            }
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = 1;
+          if (statsEl) {
+            statsEl.textContent =
+              'LVL: ' + LEVELS +
+              ' \u2022 PHASE: ' + phase.toFixed(2).padStart(5, '0') +
+              ' \u2022 ' + (running ? 'FLOW' : 'PAUSED');
+          }
+        }
+
+        function loop(ts) {
+          if (!running || document.hidden) return;
+          if (ts - lastFrame >= 33) {
+            lastFrame = ts;
+            phase += 0.0045;
+            renderFrame();
+          }
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function sync() {
+          cancelAnimationFrame(rafId);
+          toggleBtn.textContent = running ? 'PAUSE' : 'FLOW';
+          toggleBtn.classList.toggle('is-active', running);
+          if (running && !document.hidden) {
+            rafId = requestAnimationFrame(loop);
+          } else {
+            renderFrame();
+          }
+        }
+
+        toggleBtn.addEventListener('click', function () {
+          running = !running;
+          sync();
+        });
+
+        if (window.ResizeObserver) {
+          new ResizeObserver(resize).observe(cv);
+        } else {
+          window.addEventListener('resize', resize);
+        }
+        document.addEventListener('visibilitychange', sync);
 
         resize();
         sync();
