@@ -550,48 +550,41 @@
       background-color: var(--ink);
     }
 
+    .specimen-cell {
+      display: flex;
+      flex-direction: column;
+    }
+
     .type-stack {
       display: flex;
       flex-direction: column;
-      border-top: 1px solid var(--ink);
-    }
-
-    .type-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 6px;
-      border-bottom: 1px solid var(--ink);
-      min-width: 0;
-    }
-
-    .type-row.is-inverted {
-      background-color: var(--ink);
-      color: var(--bg);
-    }
-
-    .type-row.is-inverted .micro {
-      color: var(--bg);
-    }
-
-    .type-sample {
-      font-family: var(--font-pixel);
-      line-height: 1.25;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      padding: 8px 0;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
     }
 
-    .tw-1 { font-size: 14px; color: var(--bg); -webkit-text-stroke: 0.6px var(--bg); }
-    .tw-2 { font-size: 13.5px; color: var(--ink); -webkit-text-stroke: 0.85px var(--ink); }
-    .tw-3 { font-size: 13px; color: var(--ink); -webkit-text-stroke: 0.5px var(--ink); }
-    .tw-4 { font-size: 12px; color: var(--ink); -webkit-text-stroke: 0.25px var(--ink); }
-    .tw-5 { font-size: 11px; color: var(--ink); opacity: 0.9; }
-    .tw-6 { font-size: 10.5px; color: var(--ink); opacity: 0.68; }
-    .tw-7 { font-size: 10px; color: var(--muted); opacity: 0.58; }
-    .tw-8 { font-size: 9px; color: var(--muted); opacity: 0.36; }
+    .type-line {
+      font-family: var(--font-pixel);
+      font-size: 15px;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .tw-1 { -webkit-text-stroke: 0.9px var(--ink); opacity: 1; }
+    .tw-2 { -webkit-text-stroke: 0.45px var(--ink); opacity: 0.95; }
+    .tw-3 { opacity: 0.85; }
+    .tw-4 { opacity: 0.72; }
+    .tw-5 { opacity: 0.58; }
+    .tw-6 { opacity: 0.44; }
+    .tw-7 { opacity: 0.31; }
+    .tw-8 { opacity: 0.20; }
+    .tw-9 { opacity: 0.10; }
 
     .topo-wrap {
       width: 100%;
@@ -1006,45 +999,22 @@
 
     <!-- 3.6 PRESS START 2P SPECIMEN & FLOWING TOPOLOGY -->
     <section id="specimen" class="split-specimen" aria-label="Press Start 2P Specimen and Flowing Topography">
-      <div class="cell">
+      <div class="cell specimen-cell">
         <div class="section-head">
           <span class="micro">PRESS START 2P // WEIGHT CASCADE</span>
-          <span class="micro num">08 LINES &bull; 900&rarr;200</span>
+          <span class="micro num">09 LINES &bull; BOLD&rarr;LIGHT</span>
         </div>
 
         <div class="type-stack">
-          <div class="type-row is-inverted">
-            <span class="type-sample tw-1">NGKBTHG.IO</span>
-            <span class="micro num">900</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-2">E-INK INDEX</span>
-            <span class="micro num">800</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-3">HEXBOARD IME</span>
-            <span class="micro num">700</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-4">STYLUS CSS</span>
-            <span class="micro num">600</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-5">DOTFILES</span>
-            <span class="micro num">500</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-6">GOLTAB B3/S23</span>
-            <span class="micro num">400</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-7">0PX MONOCHROME</span>
-            <span class="micro num">300</span>
-          </div>
-          <div class="type-row">
-            <span class="type-sample tw-8">PRESS START 2P</span>
-            <span class="micro num">200</span>
-          </div>
+          <div class="type-line tw-1">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-2">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-3">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-4">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-5">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-6">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-7">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-8">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+          <div class="type-line tw-9">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
         </div>
       </div>
 
