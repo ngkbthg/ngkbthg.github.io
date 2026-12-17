@@ -425,13 +425,14 @@
       width: 100%;
       overflow-x: auto;
       display: flex;
-      justify-content: center;
     }
 
     .ms-board {
       display: grid;
       gap: 0;
       width: fit-content;
+      margin-inline: auto;
+      flex-shrink: 0;
       background-color: var(--bg);
       border-top: 1px solid var(--ink);
       border-left: 1px solid var(--ink);
@@ -898,7 +899,7 @@
           THEME: LIGHT
         </button>
         <button id="syncBtn" class="status-pill num" type="button" title="Click to query live GitHub user stats">
-          SYNC: 2026-12-15 &bull; LOCAL
+          SYNC: GITHUB
         </button>
       </div>
     </header>
@@ -1583,14 +1584,18 @@
       const heroKpiEl = document.getElementById('heroKpi');
       const heroClockMetaEl = document.getElementById('heroClockMeta');
 
+      function formatLocalDate(d) {
+        const yyyy = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return yyyy + '-' + mo + '-' + dd;
+      }
+
       function updateLiveClock() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
-        const yyyy = now.getFullYear();
-        const mo = String(now.getMonth() + 1).padStart(2, '0');
-        const dd = String(now.getDate()).padStart(2, '0');
         const offsetMin = -now.getTimezoneOffset();
         const sign = offsetMin >= 0 ? '+' : '-';
         const absMin = Math.abs(offsetMin);
@@ -1598,13 +1603,29 @@
         const offM = String(absMin % 60).padStart(2, '0');
         if (heroKpiEl) heroKpiEl.textContent = hh + ':' + mm + ':' + ss;
         if (heroClockMetaEl) {
-          heroClockMetaEl.textContent = yyyy + '-' + mo + '-' + dd + ' \u2022 UTC' + sign + offH + ':' + offM + ' \u2022 LIVE';
+          heroClockMetaEl.textContent = formatLocalDate(now) + ' \u2022 UTC' + sign + offH + ':' + offM + ' \u2022 LIVE';
         }
       }
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
 
+      (function initSyncButton() {
+        let savedSync = '';
+        try {
+          savedSync = localStorage.getItem('ngkbthg-last-sync') || '';
+        } catch (err) {
+          savedSync = '';
+        }
+        syncBtn.textContent = savedSync
+          ? 'SYNC: ' + savedSync + ' \u2022 CACHED'
+          : 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 READY';
+      })();
+
+      let isSyncing = false;
       syncBtn.addEventListener('click', function () {
+        if (isSyncing) return;
+        isSyncing = true;
+        syncBtn.disabled = true;
         syncBtn.textContent = 'SYNCING...';
         fetch('https://api.github.com/users/ngkbthg')
           .then(function (res) {
@@ -1617,11 +1638,18 @@
               metaReposEl.textContent = count;
               subReposEl.textContent = count;
             }
-            const today = new Date().toISOString().slice(0, 10);
-            syncBtn.textContent = 'SYNC: ' + today + ' \u2022 LIVE';
+            const syncedDate = formatLocalDate(new Date());
+            try {
+              localStorage.setItem('ngkbthg-last-sync', syncedDate);
+            } catch (err) {}
+            syncBtn.textContent = 'SYNC: ' + syncedDate + ' \u2022 LIVE';
           })
           .catch(function () {
-            syncBtn.textContent = 'SYNC: 2026-12-15 \u2022 LOCAL';
+            syncBtn.textContent = 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 OFFLINE';
+          })
+          .finally(function () {
+            isSyncing = false;
+            syncBtn.disabled = false;
           });
       });
 
