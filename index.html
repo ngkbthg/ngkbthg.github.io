@@ -184,17 +184,6 @@
       outline: none;
     }
 
-    #onekoCanvas {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 32px;
-      height: 32px;
-      pointer-events: none;
-      z-index: 9999;
-      image-rendering: pixelated;
-    }
-
     /* 2. HERO SECTION + 4-COL SUB-BAR */
     #index {
       display: grid;
@@ -2085,386 +2074,53 @@
         updateSpecimen();
       })();
 
-      // ONEKO (MONOCHROME PIXEL-ART CURSOR FOLLOWER, DEFAULT OFF)
+      // ONEKO (HOSTED ONEKO.DHRV.PW CAT, DEFAULT OFF)
       (function initOneko() {
         const nekoBtn = document.getElementById('nekoBtn');
         if (!nekoBtn) return;
 
-        const SPRITES = {
-          idle: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '.#oo#oooooo#oo#.',
-            '.#oo#oooooo#oo#.',
-            '..##.######.##..',
-            '....#oooooo#....',
-            '....########....'
-          ],
-          alert: [
-            '..##...##...##..',
-            '.#oo#..##..#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '.#oo#oooooo#oo#.',
-            '.#oo#oooooo#oo#.',
-            '..##.######.##..',
-            '................',
-            '................'
-          ],
-          scratch1: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '.##oooooooooo#..',
-            '#oo#oooooooooo#.',
-            '.##ooooooooooo#.',
-            '...##oooooo#oo#.',
-            '..#oo#ooooo#oo#.',
-            '...##.#####.##..',
-            '................',
-            '................'
-          ],
-          scratch2: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '.#ooo##ooooooo#.',
-            '.#oo#oo#ooo#oo#.',
-            '.#oo#oo#ooo#oo#.',
-            '..##.##.###.##..',
-            '................',
-            '................'
-          ],
-          sleep1: [
-            '..........###...',
-            '............#...',
-            '...........#....',
-            '..........###...',
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '..############..',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '..############..',
-            '................'
-          ],
-          sleep2: [
-            '................',
-            '........##......',
-            '.........#......',
-            '........##......',
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '..############..',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '..############..',
-            '................'
-          ],
-          runE1: [
-            '.......##..##...',
-            '......#oo##oo#..',
-            '......#oooooo#..',
-            '......#oo##oo#..',
-            '......#oooooo##.',
-            '.......#######..',
-            '..####oooooooo#.',
-            '.#oooooooooooo#.',
-            '#oo##########o#.',
-            '.##..#oo#..#oo#.',
-            '.....#oo#..#oo#.',
-            '......##....##..',
-            '................',
-            '................',
-            '................',
-            '................'
-          ],
-          runE2: [
-            '.......##..##...',
-            '......#oo##oo#..',
-            '......#oooooo#..',
-            '......#oo##oo#..',
-            '......#oooooo##.',
-            '.......#######..',
-            '.#####oooooooo#.',
-            '#ooooooooooooo#.',
-            '.#o##########o#.',
-            '..#oo#....#oo#..',
-            '..#oo#....#oo#..',
-            '...##......##...',
-            '................',
-            '................',
-            '................',
-            '................'
-          ],
-          runN1: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '.#oo#oooooo#oo#.',
-            '..##...##...##..',
-            '......#oo#......',
-            '.......##.......',
-            '................',
-            '................'
-          ],
-          runN2: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '.#oooooooooooo#.',
-            '..#oo#....#oo#..',
-            '...##..##..##...',
-            '......#oo#......',
-            '.......##.......',
-            '................',
-            '................'
-          ],
-          runS1: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '.#oo#oooooo#oo#.',
-            '.#oo#oooooo#oo#.',
-            '..##........##..',
-            '................',
-            '................',
-            '................'
-          ],
-          runS2: [
-            '..##........##..',
-            '.#oo#......#oo#.',
-            '.#ooo######ooo#.',
-            '.#oooooooooooo#.',
-            '.#oo##oooo##oo#.',
-            '.#oooo#oo#oooo#.',
-            '..#oooooooooo#..',
-            '...##########...',
-            '..#oooooooooo#..',
-            '.#oooooooooooo#.',
-            '..#oo#....#oo#..',
-            '..#oo#....#oo#..',
-            '...##......##...',
-            '................',
-            '................',
-            '................'
-          ]
-        };
+        let desiredOn = false;
+        let cat = null;
+        let onekoModPromise = null;
 
-        let enabled = false;
-        let cv = null;
-        let ctx = null;
-        let rafId = 0;
-        let lastTs = 0;
-        let acc = 0;
-        let nekoX = 0;
-        let nekoY = 0;
-        let mouseX = 0;
-        let mouseY = 0;
-        let frame = 0;
-        let idleTicks = 0;
-        let alertTicks = 0;
-        let currentSprite = 'idle';
-        let flipX = false;
-
-        function clampPos() {
-          const maxX = Math.max(16, window.innerWidth - 16);
-          const maxY = Math.max(16, window.innerHeight - 16);
-          nekoX = Math.min(maxX, Math.max(16, nekoX));
-          nekoY = Math.min(maxY, Math.max(16, nekoY));
-        }
-
-        function renderSprite() {
-          if (!cv || !ctx) return;
-          const colors = getThemeColors();
-          const rows = SPRITES[currentSprite] || SPRITES.idle;
-          ctx.clearRect(0, 0, 32, 32);
-          for (let y = 0; y < 16; y++) {
-            const row = rows[y];
-            for (let x = 0; x < 16; x++) {
-              const ch = row[flipX ? 15 - x : x];
-              if (ch === '.') continue;
-              ctx.fillStyle = ch === '#' ? colors.ink : colors.bg;
-              ctx.fillRect(x * 2, y * 2, 2, 2);
-            }
-          }
-          cv.style.transform = 'translate3d(' + Math.round(nekoX - 16) + 'px, ' + Math.round(nekoY - 16) + 'px, 0)';
-        }
-
-        function onMouseMove(e) {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-        }
-
-        function tickNeko() {
-          frame++;
-          const dx = mouseX - nekoX;
-          const dy = mouseY - nekoY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist >= 48) {
-            if (idleTicks > 0 && alertTicks === 0) {
-              alertTicks = 3;
-            }
-            idleTicks = 0;
-            if (alertTicks > 0) {
-              alertTicks--;
-              currentSprite = 'alert';
-              flipX = false;
-            } else {
-              const step = 10;
-              nekoX += (dx / dist) * step;
-              nekoY += (dy / dist) * step;
-              clampPos();
-              if (Math.abs(dx) >= Math.abs(dy)) {
-                currentSprite = frame % 2 === 0 ? 'runE1' : 'runE2';
-                flipX = dx < 0;
-              } else if (dy < 0) {
-                currentSprite = frame % 2 === 0 ? 'runN1' : 'runN2';
-                flipX = false;
-              } else {
-                currentSprite = frame % 2 === 0 ? 'runS1' : 'runS2';
-                flipX = false;
-              }
-            }
-          } else {
-            idleTicks++;
-            flipX = false;
-            if (idleTicks < 18) {
-              currentSprite = 'idle';
-            } else if (idleTicks < 26) {
-              currentSprite = frame % 2 === 0 ? 'scratch1' : 'scratch2';
-            } else {
-              currentSprite = Math.floor(frame / 3) % 2 === 0 ? 'sleep1' : 'sleep2';
-            }
-          }
-          renderSprite();
-        }
-
-        function loop(ts) {
-          if (!enabled) return;
-          if (!lastTs) lastTs = ts;
-          acc += ts - lastTs;
-          lastTs = ts;
-          if (acc >= 100) {
-            acc = Math.min(acc - 100, 100);
-            tickNeko();
-          }
-          rafId = requestAnimationFrame(loop);
-        }
-
-        function start() {
-          if (enabled) return;
-          enabled = true;
-          const rect = nekoBtn.getBoundingClientRect();
-          nekoX = rect.width ? rect.left + rect.width / 2 : window.innerWidth / 2;
-          nekoY = rect.height ? rect.bottom + 20 : window.innerHeight / 2;
-          clampPos();
-          if (!mouseX && !mouseY) {
-            mouseX = nekoX;
-            mouseY = nekoY;
-          }
-          frame = 0;
-          idleTicks = 0;
-          alertTicks = 0;
-          currentSprite = 'idle';
-          flipX = false;
-          lastTs = 0;
-          acc = 0;
-
-          cv = document.createElement('canvas');
-          cv.id = 'onekoCanvas';
-          cv.width = 32;
-          cv.height = 32;
-          cv.setAttribute('aria-hidden', 'true');
-          ctx = cv.getContext('2d');
-          document.body.appendChild(cv);
-          renderSprite();
-
-          window.addEventListener('mousemove', onMouseMove, { passive: true });
-          window.addEventListener('themechange', renderSprite);
-          rafId = requestAnimationFrame(loop);
-        }
-
-        function stop() {
-          if (!enabled) return;
-          enabled = false;
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-          window.removeEventListener('mousemove', onMouseMove);
-          window.removeEventListener('themechange', renderSprite);
-          if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
-          cv = null;
-          ctx = null;
-        }
-
-        function setOneko(on) {
+        function updateUi(on) {
           nekoBtn.textContent = on ? 'ONEKO: ON' : 'ONEKO: OFF';
           nekoBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
           nekoBtn.classList.toggle('is-active', on);
           try {
             localStorage.setItem('ngkbthg-oneko', on ? 'on' : 'off');
           } catch (e) {}
-          if (on) start();
-          else stop();
+        }
+
+        function destroyCat() {
+          if (cat) {
+            cat.destroy();
+            cat = null;
+          }
+        }
+
+        function setOneko(on) {
+          desiredOn = Boolean(on);
+          updateUi(desiredOn);
+          if (!desiredOn) {
+            destroyCat();
+            return;
+          }
+          if (!onekoModPromise) {
+            onekoModPromise = import('https://oneko.dhrv.pw/oneko.js');
+          }
+          onekoModPromise
+            .then(function (mod) {
+              if (!desiredOn) return;
+              destroyCat();
+              cat = mod.createOneko({ skin: 'classic' });
+            })
+            .catch(function () {
+              onekoModPromise = null;
+              desiredOn = false;
+              destroyCat();
+              updateUi(false);
+            });
         }
 
         let savedOn = false;
@@ -2476,7 +2132,7 @@
         setOneko(savedOn);
 
         nekoBtn.addEventListener('click', function () {
-          setOneko(!enabled);
+          setOneko(!desiredOn);
         });
       })();
     })();
