@@ -501,6 +501,75 @@
       border-top: 1px solid var(--ink);
     }
 
+    .ms-boom-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2147483645;
+      overflow: hidden;
+    }
+
+    .ms-boom-flash {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      background-color: var(--ink);
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: msBoomFlash 260ms steps(4, end) forwards;
+    }
+
+    .ms-boom-ring {
+      position: fixed;
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--ink);
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: msBoomRing 520ms ease-out forwards;
+    }
+
+    .ms-boom-part {
+      position: fixed;
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      line-height: 1;
+      color: var(--ink);
+      background-color: var(--bg);
+      border: 1px solid var(--ink);
+      padding: 1px 2px;
+      transform: translate(-50%, -50%);
+      animation: msBoomPart 720ms ease-out forwards;
+    }
+
+    .ms-shake {
+      animation: msShake 280ms steps(2, end);
+    }
+
+    @keyframes msBoomFlash {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.6); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+    }
+
+    @keyframes msBoomRing {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+    }
+
+    @keyframes msBoomPart {
+      0% { opacity: 1; transform: translate(-50%, -50%) translate(0px, 0px) rotate(0deg); }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg)); }
+    }
+
+    @keyframes msShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -2px); }
+      80% { transform: translate(2px, 2px); }
+      100% { transform: translate(0, 0); }
+    }
+
     /* 3.5 GOLTAB INTERACTIVE SECTION */
     .gol-cell {
       display: flex;
@@ -1024,7 +1093,7 @@
         </div>
 
         <div class="ms-board-wrap">
-          <div id="msBoard" class="ms-board" role="grid" aria-label="Minesweeper board"></div>
+          <div id="msBoard" class="ms-board" role="grid" aria-label="Minesweeper board" data-oneko-zone="attract"></div>
         </div>
 
         <div class="ms-footer">
@@ -1033,6 +1102,7 @@
             <button class="gol-btn ms-diff is-active" data-preset="medium" type="button">12X9 [16]</button>
             <button class="gol-btn ms-diff" data-preset="hard" type="button">16X10 [28]</button>
             <button id="msFlagBtn" class="gol-btn" type="button">FLAG: OFF</button>
+            <button id="msSolveBtn" class="gol-btn" type="button">SOLVE</button>
             <button id="msResetBtn" class="gol-btn" type="button">RESET</button>
           </div>
           <span class="micro">SAFE 1ST CLICK &bull; CHORD ENABLED</span>
@@ -1315,12 +1385,27 @@
 
       renderRepos('ALL');
 
+      const onekoBridge = (function () {
+        const enableListeners = [];
+        const disableListeners = [];
+        return {
+          ensure: function () { return Promise.resolve(null); },
+          getCat: function () { return null; },
+          onEnable: function (fn) { if (typeof fn === 'function') enableListeners.push(fn); },
+          onDisable: function (fn) { if (typeof fn === 'function') disableListeners.push(fn); },
+          _notifyEnable: function (cat) { enableListeners.forEach(function (fn) { fn(cat); }); },
+          _notifyDisable: function () { disableListeners.forEach(function (fn) { fn(); }); }
+        };
+      })();
+
       // MINESWEEPER (STRICT MONOCHROME E-INK)
       (function initMinesweeper() {
         const boardEl = document.getElementById('msBoard');
         const readoutEl = document.getElementById('msReadout');
         const flagBtn = document.getElementById('msFlagBtn');
+        const solveBtn = document.getElementById('msSolveBtn');
         const resetBtn = document.getElementById('msResetBtn');
+        const msSection = document.getElementById('minesweeper');
         const diffBtns = document.querySelectorAll('.ms-diff');
         if (!boardEl) return;
 
@@ -1340,6 +1425,24 @@
         let seconds = 0;
         let timerId = 0;
         let hitIdx = -1;
+        let solving = false;
+        let solveToken = 0;
+        let explodeRestoreTimer = 0;
+
+        const NORMAL_NEKO_CFG = {
+          speed: 10,
+          freerunChance: 0.06,
+          bubbleChance: 0.5,
+          sleepEnabled: true,
+          opacity: 1
+        };
+        const SOLVE_NEKO_CFG = {
+          speed: 18,
+          freerunChance: 0,
+          bubbleChance: 0,
+          sleepEnabled: false,
+          opacity: 1
+        };
 
         function stopTimer() {
           if (timerId) { clearInterval(timerId); timerId = 0; }
@@ -1419,8 +1522,9 @@
 
         function revealFrom(startIdx) {
           const queue = [startIdx];
-          while (queue.length) {
-            const idx = queue.shift();
+          let head = 0;
+          while (head < queue.length) {
+            const idx = queue[head++];
             if (state[idx] !== 0) continue;
             if (mines[idx]) {
               status = 'DETONATED';
@@ -1478,23 +1582,293 @@
           const cells = boardEl.children;
           for (let i = 0; i < state.length; i++) {
             const btn = cells[i];
-            btn.className = 'ms-cell';
-            if (state[i] === 0) {
-              btn.textContent = '\u00B7';
-            } else if (state[i] === 2) {
-              btn.classList.add('is-flag');
-              btn.textContent = 'F';
-            } else if (mines[i]) {
-              btn.classList.add('is-mine');
-              btn.textContent = i === hitIdx ? 'X' : '*';
-            } else {
-              btn.classList.add('is-open');
-              btn.textContent = counts[i] ? String(counts[i]) : '';
+            let nextClass = 'ms-cell';
+            let nextText = '\u00B7';
+            if (state[i] === 2) {
+              nextClass = 'ms-cell is-flag';
+              nextText = 'F';
+            } else if (state[i] === 1) {
+              if (mines[i]) {
+                nextClass = 'ms-cell is-mine';
+                nextText = i === hitIdx ? 'X' : '*';
+              } else {
+                nextClass = 'ms-cell is-open';
+                nextText = counts[i] ? String(counts[i]) : '';
+              }
+            }
+            if (btn.className !== nextClass) btn.className = nextClass;
+            if (btn.textContent !== nextText) btn.textContent = nextText;
+          }
+        }
+
+        function setSolveUi(active) {
+          if (!solveBtn) return;
+          solveBtn.textContent = active ? 'STOP' : 'SOLVE';
+          solveBtn.classList.toggle('is-active', active);
+        }
+
+        function stopSolve(restoreCat) {
+          solveToken++;
+          solving = false;
+          setSolveUi(false);
+          if (explodeRestoreTimer) {
+            clearTimeout(explodeRestoreTimer);
+            explodeRestoreTimer = 0;
+          }
+          if (restoreCat !== false) {
+            const cat = onekoBridge.getCat();
+            if (cat) {
+              cat.update(NORMAL_NEKO_CFG);
+              cat.follow();
             }
           }
         }
 
+        function sleep(ms) {
+          return new Promise(function (resolve) { setTimeout(resolve, ms); });
+        }
+
+        function spawnExplosion(cx, cy) {
+          if (msSection) {
+            msSection.classList.remove('ms-shake');
+            void msSection.offsetWidth;
+            msSection.classList.add('ms-shake');
+            setTimeout(function () {
+              msSection.classList.remove('ms-shake');
+            }, 320);
+          }
+
+          const layer = document.createElement('div');
+          layer.className = 'ms-boom-layer';
+          layer.setAttribute('aria-hidden', 'true');
+
+          const flash = document.createElement('div');
+          flash.className = 'ms-boom-flash';
+          flash.style.left = cx + 'px';
+          flash.style.top = cy + 'px';
+          layer.appendChild(flash);
+
+          for (let r = 0; r < 2; r++) {
+            const ring = document.createElement('div');
+            ring.className = 'ms-boom-ring';
+            ring.style.left = cx + 'px';
+            ring.style.top = cy + 'px';
+            if (r === 1) ring.style.animationDelay = '90ms';
+            layer.appendChild(ring);
+          }
+
+          const glyphs = ['*', 'X', '#', '+', '!', '\u25A0'];
+          for (let p = 0; p < 14; p++) {
+            const part = document.createElement('div');
+            part.className = 'ms-boom-part';
+            part.textContent = glyphs[p % glyphs.length];
+            const angle = (Math.PI * 2 * p) / 14 + (Math.random() - 0.5) * 0.35;
+            const dist = 36 + Math.random() * 74;
+            const dx = Math.round(Math.cos(angle) * dist);
+            const dy = Math.round(Math.sin(angle) * dist);
+            const rot = Math.round((Math.random() - 0.5) * 360);
+            part.style.left = cx + 'px';
+            part.style.top = cy + 'px';
+            part.style.setProperty('--dx', dx + 'px');
+            part.style.setProperty('--dy', dy + 'px');
+            part.style.setProperty('--rot', rot + 'deg');
+            layer.appendChild(part);
+          }
+
+          document.body.appendChild(layer);
+          setTimeout(function () {
+            layer.remove();
+          }, 800);
+        }
+
+        function moveCatToCell(cat, idx, token) {
+          const btn = boardEl.children[idx];
+          if (!btn) return Promise.resolve(false);
+          const rect = btn.getBoundingClientRect();
+          const outOfView =
+            rect.top < 8 ||
+            rect.bottom > window.innerHeight - 8 ||
+            rect.left < 8 ||
+            rect.right > window.innerWidth - 8;
+          if (outOfView) {
+            btn.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
+          }
+          const r2 = btn.getBoundingClientRect();
+          const target = {
+            x: r2.left + r2.width / 2,
+            y: r2.top + r2.height / 2
+          };
+          return Promise.race([
+            cat.goTo(target).then(function () { return true; }),
+            sleep(3200).then(function () { return false; })
+          ]).then(function () {
+            return token === solveToken;
+          });
+        }
+
+        function pickNearest(indices, refIdx) {
+          const ref = refIdx >= 0
+            ? refIdx
+            : Math.floor(preset.rows / 2) * preset.cols + Math.floor(preset.cols / 2);
+          const rx = ref % preset.cols;
+          const ry = Math.floor(ref / preset.cols);
+          let best = -1;
+          let bestDist = Infinity;
+          indices.forEach(function (idx) {
+            const dx = (idx % preset.cols) - rx;
+            const dy = Math.floor(idx / preset.cols) - ry;
+            const dist = Math.abs(dx) + Math.abs(dy) + Math.hypot(dx, dy) * 0.01;
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = idx;
+            }
+          });
+          return best;
+        }
+
+        function pickNextMove(lastIdx) {
+          if (firstClick) {
+            const center = Math.floor(preset.rows / 2) * preset.cols + Math.floor(preset.cols / 2);
+            return { type: 'reveal', idx: center };
+          }
+
+          const total = preset.cols * preset.rows;
+          const frontierSet = new Set();
+          const mustFlag = new Set();
+          const mustReveal = new Set();
+
+          for (let i = 0; i < total; i++) {
+            if (state[i] !== 1 || counts[i] === 0) continue;
+            const adj = neighbors(i);
+            const hidden = [];
+            let flagged = 0;
+            for (let k = 0; k < adj.length; k++) {
+              const n = adj[k];
+              if (state[n] === 0) hidden.push(n);
+              else if (state[n] === 2) flagged++;
+            }
+            if (!hidden.length) continue;
+            const rem = counts[i] - flagged;
+            if (rem === hidden.length) {
+              hidden.forEach(function (h) { mustFlag.add(h); });
+            } else if (rem === 0) {
+              hidden.forEach(function (h) { mustReveal.add(h); });
+            }
+            hidden.forEach(function (h) { frontierSet.add(h); });
+          }
+
+          if (mustFlag.size) {
+            const idx = pickNearest(mustFlag, lastIdx);
+            if (Math.random() < 0.025) {
+              return { type: 'reveal', idx: idx };
+            }
+            return { type: 'flag', idx: idx };
+          }
+          if (mustReveal.size) {
+            return { type: 'reveal', idx: pickNearest(mustReveal, lastIdx) };
+          }
+
+          if (frontierSet.size) {
+            const frontier = Array.from(frontierSet);
+            return { type: 'reveal', idx: frontier[Math.floor(Math.random() * frontier.length)] };
+          }
+
+          const hiddenCells = [];
+          for (let i = 0; i < total; i++) {
+            if (state[i] === 0) hiddenCells.push(i);
+          }
+          if (!hiddenCells.length) return null;
+          return { type: 'reveal', idx: hiddenCells[Math.floor(Math.random() * hiddenCells.length)] };
+        }
+
+        async function startSolve() {
+          if (solving) {
+            stopSolve(true);
+            return;
+          }
+          if (status === 'CLEARED' || status === 'DETONATED') {
+            resetGame();
+          }
+          if (explodeRestoreTimer) {
+            clearTimeout(explodeRestoreTimer);
+            explodeRestoreTimer = 0;
+          }
+
+          solving = true;
+          const token = ++solveToken;
+          setSolveUi(true);
+
+          const cat = await onekoBridge.ensure();
+          if (!cat || token !== solveToken) {
+            stopSolve(false);
+            return;
+          }
+
+          cat.update(SOLVE_NEKO_CFG);
+          let lastIdx = -1;
+
+          while (token === solveToken && status !== 'CLEARED' && status !== 'DETONATED') {
+            const move = pickNextMove(lastIdx);
+            if (!move) break;
+
+            const ok = await moveCatToCell(cat, move.idx, token);
+            if (!ok || status === 'CLEARED' || status === 'DETONATED') break;
+
+            lastIdx = move.idx;
+
+            if (move.type === 'flag') {
+              if (state[move.idx] === 0) {
+                handleFlag(move.idx);
+                cat.say('mine.', { duration: 1100 });
+                await sleep(160);
+              }
+            } else {
+              if (state[move.idx] === 0) {
+                handleReveal(move.idx);
+                if (status === 'CLEARED') {
+                  cat.sit();
+                  cat.say('ez', { duration: 3200 });
+                  solving = false;
+                  setSolveUi(false);
+                  explodeRestoreTimer = setTimeout(function () {
+                    const c = onekoBridge.getCat();
+                    if (c && !solving) {
+                      c.update(NORMAL_NEKO_CFG);
+                      c.follow();
+                    }
+                  }, 1800);
+                  return;
+                }
+                if (status === 'DETONATED') {
+                  const hitBtn = boardEl.children[hitIdx >= 0 ? hitIdx : move.idx];
+                  const r = hitBtn.getBoundingClientRect();
+                  cat.sit();
+                  cat.say('rigged', { duration: 2800 });
+                  cat.update({ opacity: 0 });
+                  spawnExplosion(r.left + r.width / 2, r.top + r.height / 2);
+                  solving = false;
+                  setSolveUi(false);
+                  explodeRestoreTimer = setTimeout(function () {
+                    const c = onekoBridge.getCat();
+                    if (c && !solving) {
+                      c.update(NORMAL_NEKO_CFG);
+                      c.follow();
+                    }
+                  }, 2500);
+                  return;
+                }
+                await sleep(110);
+              }
+            }
+          }
+
+          if (token === solveToken) {
+            stopSolve(true);
+          }
+        }
+
         function resetGame() {
+          if (solving || explodeRestoreTimer) stopSolve(true);
           stopTimer();
           const total = preset.cols * preset.rows;
           mines = new Uint8Array(total);
@@ -1542,6 +1916,15 @@
           flagMode = !flagMode;
           flagBtn.textContent = flagMode ? 'FLAG: ON' : 'FLAG: OFF';
           flagBtn.classList.toggle('is-active', flagMode);
+        });
+
+        if (solveBtn) solveBtn.addEventListener('click', startSolve);
+        onekoBridge.onDisable(function () {
+          if (solving) stopSolve(false);
+          if (explodeRestoreTimer) {
+            clearTimeout(explodeRestoreTimer);
+            explodeRestoreTimer = 0;
+          }
         });
 
         resetBtn.addEventListener('click', resetGame);
@@ -1682,7 +2065,7 @@
         let cols = 0, rows = 0, cell = CELL, gap = 1, img;
         let grid = new Uint8Array(0), next = grid;
         let running = true, drawing = false, dirty = false, timer = 0, idle = 0, hist = [], px = 0, py = 0;
-        let gen = 0, lastPop = 0, golHovered = false;
+        let gen = 0, lastPop = 0, golHovered = false, inView = true;
 
         function countPop() {
           let p = 0;
@@ -1808,7 +2191,7 @@
 
         function sync() {
           clearTimeout(timer);
-          if (running && !document.hidden) timer = setTimeout(tick, TICK);
+          if (running && inView && !document.hidden) timer = setTimeout(tick, TICK);
           updateUi();
         }
 
@@ -1883,8 +2266,97 @@
           }
         });
 
+        let nekoInCanvas = false, nekoHasPos = false, nekoPrevX = 0, nekoPrevY = 0, nekoPrevGx = 0, nekoPrevGy = 0;
+        let nekoTrackId = 0;
+
+        function paintNekoTrail(x0, y0, x1, y1) {
+          const n = Math.min(12, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1);
+          for (let i = 0; i <= n; i++) {
+            const cx = Math.round(x0 + (x1 - x0) * i / n);
+            const cy = Math.round(y0 + (y1 - y0) * i / n);
+            if (cx >= 0 && cx < cols && cy >= 0 && cy < rows) grid[cy * cols + cx] = 1;
+            if (cx + 1 >= 0 && cx + 1 < cols && cy >= 0 && cy < rows) grid[cy * cols + (cx + 1)] = 1;
+            if (cx >= 0 && cx < cols && cy + 1 >= 0 && cy + 1 < rows) grid[(cy + 1) * cols + cx] = 1;
+          }
+          idle = 0;
+          hist = [];
+          lastPop = countPop();
+          updateUi();
+          wake();
+        }
+
+        function trackOneko() {
+          if (document.hidden || !inView || !cols || !rows || !onekoBridge.getCat()) return;
+          const catEl = document.querySelector('[data-oneko-cat]');
+          if (!catEl || catEl.style.opacity === '0') {
+            nekoInCanvas = false;
+            nekoHasPos = false;
+            return;
+          }
+          const catRect = catEl.getBoundingClientRect();
+          const catX = catRect.left + catRect.width / 2;
+          const catY = catRect.top + catRect.height / 2;
+          const moved = nekoHasPos && Math.hypot(catX - nekoPrevX, catY - nekoPrevY) >= 1.5;
+          nekoPrevX = catX;
+          nekoPrevY = catY;
+          nekoHasPos = true;
+
+          const rect = cv.getBoundingClientRect();
+          if (catX < rect.left || catX > rect.right || catY < rect.top || catY > rect.bottom) {
+            nekoInCanvas = false;
+            return;
+          }
+
+          const gx = Math.floor(((catX - rect.left) * cv.width / rect.width) / cell);
+          const gy = Math.floor(((catY - rect.top) * cv.height / rect.height) / cell);
+
+          if (moved) {
+            if (nekoInCanvas && Math.hypot(gx - nekoPrevGx, gy - nekoPrevGy) <= 10) {
+              paintNekoTrail(nekoPrevGx, nekoPrevGy, gx, gy);
+            } else {
+              paintNekoTrail(gx, gy, gx, gy);
+            }
+          }
+          nekoInCanvas = true;
+          nekoPrevGx = gx;
+          nekoPrevGy = gy;
+        }
+
+        function stopNekoTrack() {
+          if (nekoTrackId) {
+            clearInterval(nekoTrackId);
+            nekoTrackId = 0;
+          }
+        }
+
+        function syncNekoTrack() {
+          const shouldTrack = Boolean(onekoBridge.getCat()) && inView && !document.hidden;
+          if (shouldTrack && !nekoTrackId) {
+            nekoTrackId = setInterval(trackOneko, 60);
+          } else if (!shouldTrack) {
+            stopNekoTrack();
+          }
+        }
+
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (entries) {
+            inView = entries[0].isIntersecting;
+            sync();
+            syncNekoTrack();
+          }, { rootMargin: '80px' }).observe(section);
+        }
+
+        document.addEventListener('visibilitychange', syncNekoTrack);
+        onekoBridge.onEnable(syncNekoTrack);
+        onekoBridge.onDisable(function () {
+          nekoInCanvas = false;
+          nekoHasPos = false;
+          stopNekoTrack();
+        });
+
         resize();
         sync();
+        syncNekoTrack();
       })();
 
       // TOPOGRAPHY (MARCHING SQUARES ISOLINE FIELD)
@@ -1920,7 +2392,11 @@
         let gx = 0, gy = 0, vals = new Float32Array(0);
         let phase = 0;
         let running = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        let inView = true;
+        let lastStatsText = '';
         let rafId = 0, lastFrame = 0;
+        const pA = [0, 0];
+        const pB = [0, 0];
 
         function field(x, y, t) {
           const nx = x * 0.011;
@@ -1950,6 +2426,22 @@
           const denom = vB - vA;
           if (Math.abs(denom) < 1e-6) return (a + b) * 0.5;
           return a + (iso - vA) * (b - a) / denom;
+        }
+
+        function edgeXY(edge, x0, y0, x1, y1, v0, v1, v2, v3, iso, out) {
+          if (edge === 0) {
+            out[0] = interp(x0, x1, v0, v1, iso);
+            out[1] = y0;
+          } else if (edge === 1) {
+            out[0] = x1;
+            out[1] = interp(y0, y1, v1, v2, iso);
+          } else if (edge === 2) {
+            out[0] = interp(x0, x1, v3, v2, iso);
+            out[1] = y1;
+          } else {
+            out[0] = x0;
+            out[1] = interp(y0, y1, v0, v3, iso);
+          }
         }
 
         function renderFrame() {
@@ -1996,17 +2488,10 @@
 
                 const x0 = i * STEP;
                 const x1 = x0 + STEP;
-                const pts = [
-                  [interp(x0, x1, v0, v1, iso), y0],
-                  [x1, interp(y0, y1, v1, v2, iso)],
-                  [interp(x0, x1, v3, v2, iso), y1],
-                  [x0, interp(y0, y1, v0, v3, iso)]
-                ];
-
                 const segs = EDGE_TABLE[mask];
                 for (let s = 0; s < segs.length; s++) {
-                  const pA = pts[segs[s][0]];
-                  const pB = pts[segs[s][1]];
+                  edgeXY(segs[s][0], x0, y0, x1, y1, v0, v1, v2, v3, iso, pA);
+                  edgeXY(segs[s][1], x0, y0, x1, y1, v0, v1, v2, v3, iso, pB);
                   ctx.moveTo(pA[0], pA[1]);
                   ctx.lineTo(pB[0], pB[1]);
                 }
@@ -2017,15 +2502,19 @@
 
           ctx.globalAlpha = 1;
           if (statsEl) {
-            statsEl.textContent =
+            const nextStats =
               'LVL: ' + LEVELS +
               ' \u2022 PHASE: ' + phase.toFixed(2).padStart(5, '0') +
               ' \u2022 ' + (running ? 'FLOW' : 'PAUSED');
+            if (nextStats !== lastStatsText) {
+              lastStatsText = nextStats;
+              statsEl.textContent = nextStats;
+            }
           }
         }
 
         function loop(ts) {
-          if (!running || document.hidden) return;
+          if (!running || !inView || document.hidden) return;
           if (ts - lastFrame >= 33) {
             lastFrame = ts;
             phase += 0.0045;
@@ -2038,7 +2527,7 @@
           cancelAnimationFrame(rafId);
           toggleBtn.textContent = running ? 'PAUSE' : 'FLOW';
           toggleBtn.classList.toggle('is-active', running);
-          if (running && !document.hidden) {
+          if (running && inView && !document.hidden) {
             rafId = requestAnimationFrame(loop);
           } else {
             renderFrame();
@@ -2054,6 +2543,12 @@
           new ResizeObserver(resize).observe(cv);
         } else {
           window.addEventListener('resize', resize);
+        }
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (entries) {
+            inView = entries[0].isIntersecting;
+            sync();
+          }, { rootMargin: '80px' }).observe(cv);
         }
         document.addEventListener('visibilitychange', sync);
         window.addEventListener('themechange', renderFrame);
@@ -2088,6 +2583,8 @@
         let desiredOn = false;
         let cat = null;
         let onekoModPromise = null;
+        let catReadyPromise = null;
+        let loadToken = 0;
 
         function updateUi(on) {
           nekoBtn.textContent = on ? 'ONEKO: ON' : 'ONEKO: OFF';
@@ -2109,25 +2606,44 @@
           desiredOn = Boolean(on);
           updateUi(desiredOn);
           if (!desiredOn) {
+            loadToken++;
+            catReadyPromise = null;
             destroyCat();
-            return;
+            onekoBridge._notifyDisable();
+            return Promise.resolve(null);
           }
+          if (cat) return Promise.resolve(cat);
+          if (catReadyPromise) return catReadyPromise;
+          const token = ++loadToken;
           if (!onekoModPromise) {
             onekoModPromise = import('https://oneko.dhrv.pw/oneko.js');
           }
-          onekoModPromise
+          catReadyPromise = onekoModPromise
             .then(function (mod) {
-              if (!desiredOn) return;
+              catReadyPromise = null;
+              if (!desiredOn || token !== loadToken) return null;
               destroyCat();
-              cat = mod.createOneko({ skin: 'classic' });
+              cat = mod.createOneko({ skin: 'classic', zoneAttractionChance: 0 });
+              onekoBridge._notifyEnable(cat);
+              return cat;
             })
             .catch(function () {
               onekoModPromise = null;
+              catReadyPromise = null;
               desiredOn = false;
               destroyCat();
               updateUi(false);
+              return null;
             });
+          return catReadyPromise;
         }
+
+        onekoBridge.ensure = function () {
+          return setOneko(true);
+        };
+        onekoBridge.getCat = function () {
+          return cat;
+        };
 
         let savedOn = false;
         try {
