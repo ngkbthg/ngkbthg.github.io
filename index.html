@@ -297,8 +297,30 @@
       background-color: var(--ink);
     }
 
-    .placeholder-cell {
-      min-height: 160px;
+    .dodge-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 320px;
+    }
+
+    .dodge-stage-wrap {
+      flex: 1;
+      min-height: 240px;
+      width: 100%;
+      border: 1px solid var(--ink);
+      background-color: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #dodgeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
     }
 
     .section-head {
@@ -1073,9 +1095,17 @@
     </section>
 
     <!-- 3. MIDDLE SPLIT SECTION -->
-    <section class="split-mid" aria-label="Placeholder and Minesweeper">
-      <!-- LEFT CELL: EMPTY PLACEHOLDER -->
-      <div class="cell placeholder-cell" aria-label="Placeholder"></div>
+    <section class="split-mid" aria-label="Bullet Dodge and Minesweeper">
+      <!-- LEFT CELL: BULLET DODGE -->
+      <div id="dodge" class="cell dodge-cell" aria-label="Bullet dodge game">
+        <div class="section-head" style="margin-bottom: 0;">
+          <span class="micro">BULLET DODGE // CLICK TO SPAWN</span>
+          <span id="dodgeTimer" class="chart-readout num">0:00</span>
+        </div>
+        <div class="dodge-stage-wrap">
+          <canvas id="dodgeCanvas" aria-label="Bullet dodge playfield"></canvas>
+        </div>
+      </div>
 
       <!-- RIGHT CELL: INTERACTIVE MINESWEEPER -->
       <div id="minesweeper" class="chart-cell">
@@ -2675,6 +2705,270 @@
         nekoBtn.addEventListener('click', function () {
           setOneko(!desiredOn);
         });
+      })();
+
+      // BULLET DODGE (TOUHOU-STYLE MONOCHROME DODGE GAME)
+      (function initBulletDodge() {
+        const cv = document.getElementById('dodgeCanvas');
+        const timerEl = document.getElementById('dodgeTimer');
+        if (!cv || !timerEl) return;
+
+        const ctx = cv.getContext('2d');
+        const PLAYER_R = 6;
+        let width = 300;
+        let height = 240;
+        let dpr = 1;
+
+        let active = false;
+        let startTime = 0;
+        let bestMs = 0;
+        let playerX = 150;
+        let playerY = 120;
+        let bullets = [];
+        let spawnAcc = 0;
+        let waveCount = 0;
+        let rafId = 0;
+        let lastTs = 0;
+
+        function formatDodgeTime(ms) {
+          const totalCs = Math.max(0, Math.floor(ms / 10));
+          const secs = Math.floor(totalCs / 100);
+          const cs = String(totalCs % 100).padStart(2, '0');
+          return secs + ':' + cs;
+        }
+
+        function clampPlayer(x, y) {
+          playerX = Math.max(PLAYER_R, Math.min(width - PLAYER_R, x));
+          playerY = Math.max(PLAYER_R, Math.min(height - PLAYER_R, y));
+        }
+
+        function getCanvasPoint(e) {
+          const rect = cv.getBoundingClientRect();
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+          };
+        }
+
+        function resize() {
+          const rect = cv.getBoundingClientRect();
+          if (rect.width < 2 || rect.height < 2) return;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.round(rect.width);
+          height = Math.round(rect.height);
+          cv.width = Math.round(width * dpr);
+          cv.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          clampPlayer(playerX, playerY);
+          render();
+        }
+
+        function spawnWave(elapsedSec) {
+          waveCount++;
+          const edge = Math.floor(Math.random() * 4);
+          const margin = 10;
+          let sx = 0;
+          let sy = 0;
+
+          if (edge === 0) {
+            sx = Math.random() * width;
+            sy = -margin;
+          } else if (edge === 1) {
+            sx = width + margin;
+            sy = Math.random() * height;
+          } else if (edge === 2) {
+            sx = Math.random() * width;
+            sy = height + margin;
+          } else {
+            sx = -margin;
+            sy = Math.random() * height;
+          }
+
+          const baseSpeed = Math.min(250, 95 + elapsedSec * 4.5 + Math.random() * 45);
+          const aimAngle = Math.atan2(playerY - sy, playerX - sx);
+
+          // Mix of aimed spreads, side fans, and drifting streams
+          const pattern = waveCount % 4;
+          if (pattern === 0) {
+            const count = elapsedSec > 10 ? 5 : 3;
+            const spread = 0.24;
+            const half = (count - 1) / 2;
+            for (let i = 0; i < count; i++) {
+              const a = aimAngle + (i - half) * spread;
+              bullets.push({
+                x: sx,
+                y: sy,
+                vx: Math.cos(a) * baseSpeed,
+                vy: Math.sin(a) * baseSpeed,
+                r: 4.5
+              });
+            }
+          } else if (pattern === 2) {
+            const count = 2;
+            for (let i = 0; i < count; i++) {
+              const a = aimAngle + (Math.random() - 0.5) * 0.45;
+              const spd = baseSpeed * (0.85 + Math.random() * 0.3);
+              bullets.push({
+                x: sx,
+                y: sy,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd,
+                r: 5.5
+              });
+            }
+          } else {
+            const jitter = (Math.random() - 0.5) * 0.55;
+            const a = aimAngle + jitter;
+            bullets.push({
+              x: sx,
+              y: sy,
+              vx: Math.cos(a) * baseSpeed,
+              vy: Math.sin(a) * baseSpeed,
+              r: 4 + Math.random() * 2
+            });
+          }
+        }
+
+        function stopRun(elapsedMs) {
+          if (elapsedMs > bestMs) bestMs = elapsedMs;
+          active = false;
+          bullets = [];
+          spawnAcc = 0;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          timerEl.textContent = '0:00';
+          render();
+        }
+
+        function render() {
+          const colors = getThemeColors();
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(0, 0, width, height);
+
+          if (!active) {
+            ctx.fillStyle = colors.muted;
+            ctx.font = '500 10px "Roboto Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CLICK TO START', width / 2, height / 2 - (bestMs > 0 ? 8 : 0));
+            if (bestMs > 0) {
+              ctx.fillText('BEST ' + formatDodgeTime(bestMs), width / 2, height / 2 + 10);
+            }
+            return;
+          }
+
+          // Grey bullets
+          ctx.fillStyle = colors.muted;
+          for (let i = 0; i < bullets.length; i++) {
+            const b = bullets[i];
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Black player circle
+          ctx.fillStyle = colors.ink;
+          ctx.beginPath();
+          ctx.arc(playerX, playerY, PLAYER_R, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function loop(ts) {
+          if (!active) return;
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+          lastTs = ts;
+
+          const elapsedMs = ts - startTime;
+          const elapsedSec = elapsedMs / 1000;
+          timerEl.textContent = formatDodgeTime(elapsedMs);
+
+          const spawnInterval = Math.max(0.14, 0.42 - elapsedSec * 0.012);
+          spawnAcc += dt;
+          while (spawnAcc >= spawnInterval) {
+            spawnAcc -= spawnInterval;
+            spawnWave(elapsedSec);
+          }
+
+          const pad = 28;
+          let hit = false;
+          for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i];
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+
+            if (b.x < -pad || b.x > width + pad || b.y < -pad || b.y > height + pad) {
+              bullets.splice(i, 1);
+              continue;
+            }
+
+            const dx = b.x - playerX;
+            const dy = b.y - playerY;
+            const hitR = PLAYER_R + b.r - 1;
+            if (dx * dx + dy * dy <= hitR * hitR) {
+              hit = true;
+              break;
+            }
+          }
+
+          if (hit) {
+            stopRun(elapsedMs);
+            return;
+          }
+
+          render();
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function startRun(e) {
+          const pt = getCanvasPoint(e);
+          clampPlayer(pt.x, pt.y);
+          active = true;
+          bullets = [];
+          spawnAcc = 0;
+          waveCount = 0;
+          startTime = performance.now();
+          lastTs = startTime;
+          timerEl.textContent = '0:00';
+          spawnWave(0);
+          spawnWave(0);
+          render();
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+        }
+
+        cv.addEventListener('pointerdown', function (e) {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (!active) {
+            startRun(e);
+          } else {
+            const pt = getCanvasPoint(e);
+            clampPlayer(pt.x, pt.y);
+          }
+        });
+
+        window.addEventListener('pointermove', function (e) {
+          if (!active) return;
+          const pt = getCanvasPoint(e);
+          clampPlayer(pt.x, pt.y);
+        }, { passive: true });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden && active) {
+            stopRun(performance.now() - startTime);
+          }
+        });
+
+        window.addEventListener('themechange', render);
+
+        if (window.ResizeObserver) {
+          new ResizeObserver(resize).observe(cv);
+        } else {
+          window.addEventListener('resize', resize);
+        }
+        resize();
       })();
     })();
   </script>
