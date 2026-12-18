@@ -297,6 +297,10 @@
       background-color: var(--ink);
     }
 
+    .placeholder-cell {
+      min-height: 160px;
+    }
+
     .section-head {
       display: flex;
       flex-wrap: wrap;
@@ -441,8 +445,8 @@
     }
 
     .ms-board {
-      display: grid;
-      gap: 0;
+      display: flex;
+      flex-direction: column;
       width: fit-content;
       margin-inline: auto;
       flex-shrink: 0;
@@ -451,9 +455,14 @@
       border-left: 1px solid var(--ink);
     }
 
+    .ms-row {
+      display: flex;
+    }
+
     .ms-cell {
       width: var(--ms-cell, 34px);
       height: var(--ms-cell, 34px);
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1064,30 +1073,9 @@
     </section>
 
     <!-- 3. MIDDLE SPLIT SECTION -->
-    <section class="split-mid" aria-label="Domains and Minesweeper">
-      <!-- LEFT CELL: STATE PILLS, FORMULAS, REPO LEDGER -->
-      <div id="domains" class="cell">
-        <div class="section-head">
-          <span class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</span>
-          <span id="repoCountBadge" class="micro num">SHOWING 09/09</span>
-        </div>
-
-        <div class="pill-row" role="tablist" aria-label="Filter repositories by domain">
-          <button class="filter-pill is-active" data-domain="ALL" type="button">ALL [09]</button>
-          <button class="filter-pill" data-domain="ANDROID" type="button">ANDROID</button>
-          <button class="filter-pill" data-domain="STYLUS" type="button">STYLUS</button>
-          <button class="filter-pill" data-domain="DOTFILES" type="button">DOTFILES</button>
-          <button class="filter-pill" data-domain="KERNEL" type="button">KERNEL</button>
-        </div>
-
-        <div class="formula-stack">
-          <div class="formula-box">HEXBOARD  := Kotlin(IME) &cap; {HexGrid &oplus; ViTelex}</div>
-          <div class="formula-box">STYLUS_UI := GruvboxDarkMed(Wiki &cup; 4chan &cup; YT)</div>
-          <div class="formula-box">DOTFILES  := Sync(LinuxRice &oplus; GruvboxCSS) &rarr; $HOME</div>
-        </div>
-
-        <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
-      </div>
+    <section class="split-mid" aria-label="Placeholder and Minesweeper">
+      <!-- LEFT CELL: EMPTY PLACEHOLDER -->
+      <div class="cell placeholder-cell" aria-label="Placeholder"></div>
 
       <!-- RIGHT CELL: INTERACTIVE MINESWEEPER -->
       <div id="minesweeper" class="chart-cell">
@@ -1149,7 +1137,7 @@
 
         <div class="type-input-wrap">
           <label class="type-input-label" for="specimenInput">INPUT</label>
-          <input id="specimenInput" class="type-input" type="text" placeholder="ngkbthg" autocomplete="off" spellcheck="false" aria-label="Custom specimen text" />
+          <input id="specimenInput" class="type-input" type="text" maxlength="64" placeholder="ngkbthg" autocomplete="off" spellcheck="false" aria-label="Custom specimen text" />
         </div>
 
         <div class="type-stack">
@@ -1251,39 +1239,29 @@
       </article>
     </section>
 
-    <!-- 5. FOOTER / LOG SECTION -->
+    <!-- 5. FOOTER / DOMAINS + RECEIPT SECTION -->
     <footer id="log" class="footer-split">
-      <div class="cell">
+      <div id="domains" class="cell">
         <div class="section-head">
-          <span class="micro">SHIPPING LOG &bull; RECENT PUSHES</span>
-          <span class="micro num">06 ENTRIES</span>
+          <span class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</span>
+          <span id="repoCountBadge" class="micro num">SHOWING 09/09</span>
         </div>
-        <div class="log-list">
-          <div class="log-row">
-            <span class="log-step">01 | HEXBOARD TELEX IME</span>
-            <span class="micro num">2026-12-09 &bull; KOTLIN &bull; 1&#9733;</span>
-          </div>
-          <div class="log-row">
-            <span class="log-step">02 | WIKIPEDIA-GRUVBOX-CSS</span>
-            <span class="micro num">2026-12-14 &bull; CSS &bull; STYLUS THEME</span>
-          </div>
-          <div class="log-row">
-            <span class="log-step">03 | 4CHAN &amp; YOUTUBE GRUVBOX</span>
-            <span class="micro num">2026-12-14 &bull; CSS &bull; STYLUS SUITE</span>
-          </div>
-          <div class="log-row">
-            <span class="log-step">04 | PERSONAL DOTFILES</span>
-            <span class="micro num">2026-12-11 &bull; CSS &bull; CONFIG</span>
-          </div>
-          <div class="log-row">
-            <span class="log-step">05 | FACEBOOK-LITE-MORPHE</span>
-            <span class="micro num">2026-12-15 &bull; JAVA &bull; v1.6.12</span>
-          </div>
-          <div class="log-row">
-            <span class="log-step">06 | MI439 &amp; A7Y18LTE KERNELS</span>
-            <span class="micro num">2026-12-03 &bull; C/SH &bull; SUSFS CI</span>
-          </div>
+
+        <div class="pill-row" role="tablist" aria-label="Filter repositories by domain">
+          <button class="filter-pill is-active" data-domain="ALL" type="button" role="tab" aria-selected="true">ALL [09]</button>
+          <button class="filter-pill" data-domain="ANDROID" type="button" role="tab" aria-selected="false">ANDROID</button>
+          <button class="filter-pill" data-domain="STYLUS" type="button" role="tab" aria-selected="false">STYLUS</button>
+          <button class="filter-pill" data-domain="DOTFILES" type="button" role="tab" aria-selected="false">DOTFILES</button>
+          <button class="filter-pill" data-domain="KERNEL" type="button" role="tab" aria-selected="false">KERNEL</button>
         </div>
+
+        <div class="formula-stack">
+          <div class="formula-box">HEXBOARD  := Kotlin(IME) &cap; {HexGrid &oplus; ViTelex}</div>
+          <div class="formula-box">STYLUS_UI := GruvboxDarkMed(Wiki &cup; 4chan &cup; YT)</div>
+          <div class="formula-box">DOTFILES  := Sync(LinuxRice &oplus; GruvboxCSS) &rarr; $HOME</div>
+        </div>
+
+        <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
       </div>
 
       <div class="receipt-card">
@@ -1303,7 +1281,7 @@
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">INDEXED REPOS</span>
-            <span class="receipt-v num">09</span>
+            <span id="receiptRepos" class="receipt-v num">09</span>
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">FOCUS</span>
@@ -1350,7 +1328,7 @@
           ? PUBLIC_REPOS
           : PUBLIC_REPOS.filter(function (r) { return r.domain === domain; });
 
-        countBadgeEl.textContent = 'SHOWING ' + String(list.length).padStart(2, '0') + '/' + PUBLIC_REPOS.length;
+        countBadgeEl.textContent = 'SHOWING ' + String(list.length).padStart(2, '0') + '/' + String(PUBLIC_REPOS.length).padStart(2, '0');
         ledgerEl.innerHTML = '';
 
         list.forEach(function (repo) {
@@ -1381,8 +1359,12 @@
 
       filterBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          filterBtns.forEach(function (b) {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
           btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
           renderRepos(btn.getAttribute('data-domain'));
         });
       });
@@ -1429,6 +1411,7 @@
         let seconds = 0;
         let timerId = 0;
         let hitIdx = -1;
+        let cellBtns = [];
         let solving = false;
         let solveToken = 0;
         let explodeRestoreTimer = 0;
@@ -1514,9 +1497,10 @@
         }
 
         function checkWin() {
+          if (status === 'DETONATED') return;
           const total = preset.cols * preset.rows;
           let opened = 0;
-          for (let i = 0; i < total; i++) if (state[i] === 1) opened++;
+          for (let i = 0; i < total; i++) if (state[i] === 1 && !mines[i]) opened++;
           if (opened === total - preset.mines) {
             status = 'CLEARED';
             stopTimer();
@@ -1564,7 +1548,11 @@
               let adjFlags = 0;
               adj.forEach(function (n) { if (state[n] === 2) adjFlags++; });
               if (adjFlags === counts[idx]) {
-                adj.forEach(function (n) { if (state[n] === 0) revealFrom(n); });
+                for (let k = 0; k < adj.length; k++) {
+                  if (status !== 'ACTIVE') break;
+                  const n = adj[k];
+                  if (state[n] === 0) revealFrom(n);
+                }
               }
             }
           } else {
@@ -1582,10 +1570,28 @@
           updateReadout();
         }
 
+        function cellAriaLabel(idx) {
+          const row = Math.floor(idx / preset.cols) + 1;
+          const col = (idx % preset.cols) + 1;
+          let desc = 'hidden';
+          if (state[idx] === 2) {
+            desc = 'flagged';
+          } else if (state[idx] === 1) {
+            if (mines[idx]) {
+              desc = idx === hitIdx ? 'detonated mine' : 'mine';
+            } else if (counts[idx] === 1) {
+              desc = '1 adjacent mine';
+            } else {
+              desc = counts[idx] ? counts[idx] + ' adjacent mines' : 'empty';
+            }
+          }
+          return 'Row ' + row + ', Col ' + col + ', ' + desc;
+        }
+
         function render() {
-          const cells = boardEl.children;
           for (let i = 0; i < state.length; i++) {
-            const btn = cells[i];
+            const btn = cellBtns[i];
+            if (!btn) continue;
             let nextClass = 'ms-cell';
             let nextText = '\u00B7';
             if (state[i] === 2) {
@@ -1600,8 +1606,10 @@
                 nextText = counts[i] ? String(counts[i]) : '';
               }
             }
+            const nextLabel = cellAriaLabel(i);
             if (btn.className !== nextClass) btn.className = nextClass;
             if (btn.textContent !== nextText) btn.textContent = nextText;
+            if (btn.getAttribute('aria-label') !== nextLabel) btn.setAttribute('aria-label', nextLabel);
           }
         }
 
@@ -1686,7 +1694,7 @@
         }
 
         function moveCatToCell(cat, idx, token) {
-          const btn = boardEl.children[idx];
+          const btn = cellBtns[idx];
           if (!btn) return Promise.resolve(false);
           const rect = btn.getBoundingClientRect();
           const outOfView =
@@ -1844,7 +1852,7 @@
                   return;
                 }
                 if (status === 'DETONATED') {
-                  const hitBtn = boardEl.children[hitIdx >= 0 ? hitIdx : move.idx];
+                  const hitBtn = cellBtns[hitIdx >= 0 ? hitIdx : move.idx];
                   const r = hitBtn.getBoundingClientRect();
                   cat.sit();
                   cat.say('rigged', { duration: 2800 });
@@ -1884,15 +1892,20 @@
           hitIdx = -1;
 
           boardEl.style.setProperty('--ms-cell', preset.size + 'px');
-          boardEl.style.gridTemplateColumns = 'repeat(' + preset.cols + ', var(--ms-cell))';
           boardEl.innerHTML = '';
-          for (let i = 0; i < total; i++) {
-            (function (idx) {
+          cellBtns = new Array(total);
+          for (let r = 0; r < preset.rows; r++) {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'ms-row';
+            rowEl.setAttribute('role', 'row');
+            for (let c = 0; c < preset.cols; c++) {
+              const idx = r * preset.cols + c;
               const btn = document.createElement('button');
               btn.type = 'button';
               btn.className = 'ms-cell';
+              btn.setAttribute('role', 'gridcell');
               btn.textContent = '\u00B7';
-              btn.setAttribute('aria-label', 'Cell ' + (idx + 1));
+              btn.setAttribute('aria-label', cellAriaLabel(idx));
               btn.addEventListener('click', function () {
                 if (flagMode) handleFlag(idx);
                 else handleReveal(idx);
@@ -1901,8 +1914,10 @@
                 e.preventDefault();
                 handleFlag(idx);
               });
-              boardEl.appendChild(btn);
-            })(i);
+              cellBtns[idx] = btn;
+              rowEl.appendChild(btn);
+            }
+            boardEl.appendChild(rowEl);
           }
           updateReadout();
         }
@@ -1980,6 +1995,7 @@
       const syncBtn = document.getElementById('syncBtn');
       const metaReposEl = document.getElementById('metaRepos');
       const subReposEl = document.getElementById('subRepos');
+      const receiptReposEl = document.getElementById('receiptRepos');
       const heroKpiEl = document.getElementById('heroKpi');
       const heroClockMetaEl = document.getElementById('heroClockMeta');
 
@@ -2036,6 +2052,7 @@
               const count = String(data.public_repos).padStart(2, '0');
               metaReposEl.textContent = count;
               subReposEl.textContent = count;
+              if (receiptReposEl) receiptReposEl.textContent = count;
             }
             const syncedDate = formatLocalDate(new Date());
             try {
@@ -2141,6 +2158,7 @@
             else if (clear) grid[i] = 0;
           }
           if (clear) gen = 0;
+          idle = 0;
           hist = [];
           lastPop = countPop();
           updateUi();
@@ -2171,7 +2189,7 @@
           if (!img) return;
           ctx.drawImage(img, 0, 0);
           ctx.fillStyle = getThemeColors().ink;
-          const s = cell - 2 * gap;
+          const s = cell - gap;
           ctx.beginPath();
           for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
@@ -2240,7 +2258,7 @@
 
         toggleBtn.addEventListener('click', function () { running = !running; sync(); });
         stepBtn.addEventListener('click', function () { step(); wake(); });
-        randomBtn.addEventListener('click', function () { randomize(0.15, true); idle = 0; });
+        randomBtn.addEventListener('click', function () { randomize(0.15, true); });
         clearBtn.addEventListener('click', function () {
           grid.fill(0); hist = []; idle = 0; gen = 0; lastPop = 0; running = false; sync(); wake();
         });
@@ -2256,17 +2274,20 @@
         window.addEventListener('keydown', function (e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           const tag = e.target && e.target.tagName;
-          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+          if (!(golHovered || section.contains(document.activeElement))) return;
           const k = e.key.toLowerCase();
-          if (e.code === 'Space' && (golHovered || section.contains(document.activeElement))) {
+          if (e.code === 'Space') {
             e.preventDefault();
             if (!e.repeat) { running = !running; sync(); }
           } else if (k === 's') {
             step(); wake();
           } else if (k === 'r') {
-            randomize(0.15, true); idle = 0;
+            if (!e.repeat) randomize(0.15, true);
           } else if (k === 'c') {
-            grid.fill(0); hist = []; idle = 0; gen = 0; lastPop = 0; running = false; sync(); wake();
+            if (!e.repeat) {
+              grid.fill(0); hist = []; idle = 0; gen = 0; lastPop = 0; running = false; sync(); wake();
+            }
           }
         });
 
@@ -2521,7 +2542,7 @@
           if (!running || !inView || document.hidden) return;
           if (ts - lastFrame >= 33) {
             lastFrame = ts;
-            phase += 0.0045;
+            phase = (phase + 0.0045) % (Math.PI * 20);
             renderFrame();
           }
           rafId = requestAnimationFrame(loop);
@@ -2568,7 +2589,7 @@
         if (!inputEl || !lines.length) return;
 
         function updateSpecimen() {
-          const raw = inputEl.value || 'ngkbthg';
+          const raw = (inputEl.value || 'ngkbthg').slice(0, 64);
           const repeated = raw.repeat(Math.ceil(64 / raw.length));
           lines.forEach(function (el) {
             el.textContent = repeated;
