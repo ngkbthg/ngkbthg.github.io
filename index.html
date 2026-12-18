@@ -2716,6 +2716,7 @@
 
         const ctx = cv.getContext('2d');
         const CIRCLE_R = 12;
+        const BULLET_SPEED = 140;
         let width = 300;
         let height = 240;
         let dpr = 1;
@@ -2801,14 +2802,12 @@
           }
 
           const angle = Math.atan2(ty - sy, tx - sx) + (Math.random() - 0.5) * 0.35;
-          const speedBoost = active ? Math.min(90, elapsedSec * 3.2) : 0;
-          const speed = 75 + speedBoost + Math.random() * 115;
 
           bullets.push({
             x: sx,
             y: sy,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed
+            vx: Math.cos(angle) * BULLET_SPEED,
+            vy: Math.sin(angle) * BULLET_SPEED
           });
         }
 
