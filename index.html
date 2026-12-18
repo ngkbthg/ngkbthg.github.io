@@ -1097,12 +1097,12 @@
     <!-- 3. MIDDLE SPLIT SECTION -->
     <section class="split-mid" aria-label="Bullet Dodge and Minesweeper">
       <!-- LEFT CELL: BULLET DODGE -->
-      <div id="dodge" class="cell dodge-cell" aria-label="Bullet dodge game">
+      <div id="dodge" class="cell dodge-cell" aria-label="Bullet dodge game" data-oneko-zone="avoid">
         <div class="section-head" style="margin-bottom: 0;">
           <span class="micro">BULLET DODGE // CLICK TO SPAWN</span>
           <span id="dodgeTimer" class="chart-readout num">0:00</span>
         </div>
-        <div class="dodge-stage-wrap">
+        <div class="dodge-stage-wrap" data-oneko-zone="avoid">
           <canvas id="dodgeCanvas" aria-label="Bullet dodge playfield"></canvas>
         </div>
       </div>
@@ -2823,8 +2823,8 @@
           ctx.fillStyle = colors.bg;
           ctx.fillRect(0, 0, width, height);
 
-          // Grey bullets (always visible & flowing)
-          ctx.fillStyle = colors.muted;
+          // Lighter grey bullets (always visible & flowing)
+          ctx.fillStyle = colors.isDark ? '#666666' : '#999999';
           for (let i = 0; i < bullets.length; i++) {
             const b = bullets[i];
             ctx.beginPath();
