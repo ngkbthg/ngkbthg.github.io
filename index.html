@@ -323,6 +323,10 @@
       user-select: none;
     }
 
+    #dodgeCanvas.is-playing {
+      cursor: none;
+    }
+
     .section-head {
       display: flex;
       flex-wrap: wrap;
@@ -2717,7 +2721,6 @@
         const ctx = cv.getContext('2d');
         const CIRCLE_R = 12;
         const BULLET_SPEED = 140;
-        const CURSOR_OFFSET_Y = 20;
         let width = 300;
         let height = 240;
         let dpr = 1;
@@ -2749,7 +2752,7 @@
           const rect = cv.getBoundingClientRect();
           return {
             x: e.clientX - rect.left,
-            y: e.clientY - rect.top - CURSOR_OFFSET_Y
+            y: e.clientY - rect.top
           };
         }
 
@@ -2818,6 +2821,7 @@
             bestEl.textContent = formatDodgeTime(bestMs);
           }
           active = false;
+          cv.classList.remove('is-playing');
           timerEl.textContent = formatDodgeTime(elapsedMs);
           render();
         }
@@ -2922,6 +2926,7 @@
             return dx * dx + dy * dy > safeRSq;
           });
           active = true;
+          cv.classList.add('is-playing');
           startTime = performance.now();
           timerEl.textContent = '0:00';
           spawnAcc = 0;
