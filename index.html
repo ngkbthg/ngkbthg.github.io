@@ -364,25 +364,6 @@
       outline: none;
     }
 
-    .formula-stack {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .formula-box {
-      border: 1px solid var(--ink);
-      padding: 8px 10px;
-      font-size: 11px;
-      line-height: 1.4;
-      background-color: var(--bg);
-      color: var(--ink);
-      max-width: 100%;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-
     .repo-ledger {
       border-top: 1px solid var(--ink);
     }
@@ -838,33 +819,6 @@
       background-color: var(--ink);
     }
 
-    .log-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .log-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--ink);
-      font-size: 11px;
-    }
-
-    .log-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .log-step {
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
     .receipt-card {
       background-color: var(--ink);
       color: var(--bg);
@@ -999,7 +953,7 @@
       <nav class="topnav" aria-label="Primary">
         <a href="#index">INDEX</a>
         <span aria-hidden="true">&bull;</span>
-        <a href="#domains">DOMAINS</a>
+        <a href="#dodge">DODGE</a>
         <span aria-hidden="true">&bull;</span>
         <a href="#minesweeper">MINESWEEPER</a>
         <span aria-hidden="true">&bull;</span>
@@ -1009,7 +963,7 @@
         <span aria-hidden="true">&bull;</span>
         <a href="#projects">PROJECTS</a>
         <span aria-hidden="true">&bull;</span>
-        <a href="#log">LOG</a>
+        <a href="#domains">DOMAINS</a>
       </nav>
       <div class="topbar-actions">
         <button id="nekoBtn" class="status-pill" type="button" aria-pressed="false" title="Toggle monochrome oneko cursor follower">
@@ -1127,8 +1081,8 @@
             <button class="gol-btn ms-diff" data-preset="easy" type="button">9X9 [10]</button>
             <button class="gol-btn ms-diff is-active" data-preset="medium" type="button">12X9 [16]</button>
             <button class="gol-btn ms-diff" data-preset="hard" type="button">16X10 [28]</button>
-            <button id="msFlagBtn" class="gol-btn" type="button">FLAG: OFF</button>
-            <button id="msSolveBtn" class="gol-btn" type="button">SOLVE</button>
+            <button id="msFlagBtn" class="gol-btn" type="button" aria-pressed="false">FLAG: OFF</button>
+            <button id="msSolveBtn" class="gol-btn" type="button" aria-pressed="false">SOLVE</button>
             <button id="msResetBtn" class="gol-btn" type="button">RESET</button>
           </div>
           <span class="micro">SAFE 1ST CLICK &bull; CHORD ENABLED</span>
@@ -1466,7 +1420,7 @@
         function startTimer() {
           stopTimer();
           timerId = setInterval(function () {
-            if (status === 'ACTIVE' && seconds < 999) {
+            if (!document.hidden && status === 'ACTIVE' && seconds < 999) {
               seconds++;
               updateReadout();
             }
@@ -1644,6 +1598,7 @@
         function setSolveUi(active) {
           if (!solveBtn) return;
           solveBtn.textContent = active ? 'STOP' : 'SOLVE';
+          solveBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
           solveBtn.classList.toggle('is-active', active);
         }
 
@@ -1962,6 +1917,7 @@
         flagBtn.addEventListener('click', function () {
           flagMode = !flagMode;
           flagBtn.textContent = flagMode ? 'FLAG: ON' : 'FLAG: OFF';
+          flagBtn.setAttribute('aria-pressed', flagMode ? 'true' : 'false');
           flagBtn.classList.toggle('is-active', flagMode);
         });
 
@@ -2034,23 +1990,32 @@
         return yyyy + '-' + mo + '-' + dd;
       }
 
+      let lastClockMeta = '';
       function updateLiveClock() {
+        if (document.hidden) return;
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
-        const offsetMin = -now.getTimezoneOffset();
-        const sign = offsetMin >= 0 ? '+' : '-';
-        const absMin = Math.abs(offsetMin);
-        const offH = String(Math.floor(absMin / 60)).padStart(2, '0');
-        const offM = String(absMin % 60).padStart(2, '0');
         if (heroKpiEl) heroKpiEl.textContent = hh + ':' + mm + ':' + ss;
         if (heroClockMetaEl) {
-          heroClockMetaEl.textContent = formatLocalDate(now) + ' \u2022 UTC' + sign + offH + ':' + offM + ' \u2022 LIVE';
+          const offsetMin = -now.getTimezoneOffset();
+          const sign = offsetMin >= 0 ? '+' : '-';
+          const absMin = Math.abs(offsetMin);
+          const offH = String(Math.floor(absMin / 60)).padStart(2, '0');
+          const offM = String(absMin % 60).padStart(2, '0');
+          const nextMeta = formatLocalDate(now) + ' \u2022 UTC' + sign + offH + ':' + offM + ' \u2022 LIVE';
+          if (nextMeta !== lastClockMeta) {
+            lastClockMeta = nextMeta;
+            heroClockMetaEl.textContent = nextMeta;
+          }
         }
       }
       updateLiveClock();
       setInterval(updateLiveClock, 1000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) updateLiveClock();
+      });
 
       (function initSyncButton() {
         let savedSync = '';
@@ -2113,8 +2078,9 @@
 
         let cols = 0, rows = 0, cell = CELL, gap = 1, img;
         let grid = new Uint8Array(0), next = grid;
-        let running = true, drawing = false, dirty = false, timer = 0, idle = 0, hist = [], px = 0, py = 0;
+        let running = true, drawing = false, drawPointerId = null, dirty = false, timer = 0, idle = 0, hist = [], px = 0, py = 0;
         let gen = 0, lastPop = 0, golHovered = false, inView = true;
+        let colors = getThemeColors();
 
         function countPop() {
           let p = 0;
@@ -2137,7 +2103,7 @@
 
         function drawGridBg() {
           if (!cv.width || !cv.height) return;
-          const c = getThemeColors();
+          const c = colors;
           img = document.createElement('canvas');
           img.width = cv.width; img.height = cv.height;
           const g = img.getContext('2d');
@@ -2153,7 +2119,7 @@
         function resize() {
           const rect = cv.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
-          const d = window.devicePixelRatio || 1;
+          const d = Math.min(window.devicePixelRatio || 1, 2);
           const w = Math.round(rect.width * d);
           const h = Math.round(rect.height * d);
           if (w === cv.width && h === cv.height && img) return;
@@ -2216,7 +2182,7 @@
           dirty = false;
           if (!img) return;
           ctx.drawImage(img, 0, 0);
-          ctx.fillStyle = getThemeColors().ink;
+          ctx.fillStyle = colors.ink;
           const s = cell - gap;
           ctx.beginPath();
           for (let y = 0; y < rows; y++) {
@@ -2269,17 +2235,25 @@
 
         cv.addEventListener('pointerdown', function (e) {
           if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (drawing) return;
           drawing = true;
+          drawPointerId = e.pointerId;
           cv.setPointerCapture(e.pointerId);
           const pos = cellAt(e);
           px = pos[0]; py = pos[1];
           paintTo(e);
         });
         cv.addEventListener('pointermove', function (e) {
-          if (drawing) paintTo(e);
+          if (drawing && e.pointerId === drawPointerId) paintTo(e);
         });
-        cv.addEventListener('pointerup', function () { drawing = false; });
-        cv.addEventListener('pointercancel', function () { drawing = false; });
+        function stopDraw(e) {
+          if (e.pointerId === drawPointerId) {
+            drawing = false;
+            drawPointerId = null;
+          }
+        }
+        cv.addEventListener('pointerup', stopDraw);
+        cv.addEventListener('pointercancel', stopDraw);
 
         section.addEventListener('mouseenter', function () { golHovered = true; });
         section.addEventListener('mouseleave', function () { golHovered = false; });
@@ -2297,7 +2271,7 @@
           window.addEventListener('resize', resize);
         }
         document.addEventListener('visibilitychange', function () { sync(); wake(); });
-        window.addEventListener('themechange', function () { drawGridBg(); wake(); });
+        window.addEventListener('themechange', function () { colors = getThemeColors(); drawGridBg(); wake(); });
 
         window.addEventListener('keydown', function (e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2321,6 +2295,7 @@
 
         let nekoInCanvas = false, nekoHasPos = false, nekoPrevX = 0, nekoPrevY = 0, nekoPrevGx = 0, nekoPrevGy = 0;
         let nekoTrackId = 0;
+        let catEl = null;
 
         function paintNekoTrail(x0, y0, x1, y1) {
           const n = Math.min(12, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1);
@@ -2340,7 +2315,9 @@
 
         function trackOneko() {
           if (document.hidden || !inView || !cols || !rows || !onekoBridge.getCat()) return;
-          const catEl = document.querySelector('[data-oneko-cat]');
+          if (!catEl || !catEl.isConnected) {
+            catEl = document.querySelector('[data-oneko-cat]');
+          }
           if (!catEl || catEl.style.opacity === '0') {
             nekoInCanvas = false;
             nekoHasPos = false;
@@ -2402,6 +2379,7 @@
         document.addEventListener('visibilitychange', syncNekoTrack);
         onekoBridge.onEnable(syncNekoTrack);
         onekoBridge.onDisable(function () {
+          catEl = null;
           nekoInCanvas = false;
           nekoHasPos = false;
           stopNekoTrack();
@@ -2442,29 +2420,20 @@
         ];
 
         let cssW = 0, cssH = 0, dpr = 1;
-        let gx = 0, gy = 0, vals = new Float32Array(0);
+        let gx = 0, gy = 0, vals = new Float32Array(0), sinX = new Float32Array(0);
         let phase = 0;
         let running = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         let inView = true;
         let lastStatsText = '';
+        let colors = getThemeColors();
         let rafId = 0, lastFrame = 0;
         const pA = [0, 0];
         const pB = [0, 0];
 
-        function field(x, y, t) {
-          const nx = x * 0.011;
-          const ny = y * 0.013;
-          return (
-            Math.sin(nx * 1.4 + t) * Math.cos(ny * 1.2 - t * 0.7) +
-            0.55 * Math.sin(nx * 2.3 - ny * 1.7 + t * 0.6) +
-            0.35 * Math.cos(nx * 0.8 + ny * 2.6 + t * 0.4)
-          );
-        }
-
         function resize() {
           const rect = cv.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
-          dpr = window.devicePixelRatio || 1;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
           cssW = rect.width;
           cssH = rect.height;
           cv.width = Math.round(cssW * dpr);
@@ -2472,6 +2441,7 @@
           gx = Math.ceil(cssW / STEP) + 1;
           gy = Math.ceil(cssH / STEP) + 1;
           vals = new Float32Array(gx * gy);
+          sinX = new Float32Array(gx);
           renderFrame();
         }
 
@@ -2499,15 +2469,30 @@
 
         function renderFrame() {
           if (!gx || !gy) return;
+          const stepX = STEP * 0.011;
+          const stepY = STEP * 0.013;
+          const t07 = phase * 0.7;
+          const t06 = phase * 0.6;
+          const t04 = phase * 0.4;
+          for (let i = 0; i < gx; i++) {
+            sinX[i] = Math.sin(i * stepX * 1.4 + phase);
+          }
           for (let j = 0; j < gy; j++) {
-            const y = j * STEP;
+            const ny = j * stepY;
+            const cosY = Math.cos(ny * 1.2 - t07);
+            const ny17 = ny * 1.7;
+            const ny26 = ny * 2.6;
             const row = j * gx;
             for (let i = 0; i < gx; i++) {
-              vals[row + i] = field(i * STEP, y, phase);
+              const nx = i * stepX;
+              vals[row + i] =
+                sinX[i] * cosY +
+                0.55 * Math.sin(nx * 2.3 - ny17 + t06) +
+                0.35 * Math.cos(nx * 0.8 + ny26 + t04);
             }
           }
 
-          const c = getThemeColors();
+          const c = colors;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.fillStyle = c.bg;
           ctx.fillRect(0, 0, cssW, cssH);
@@ -2582,7 +2567,7 @@
           toggleBtn.classList.toggle('is-active', running);
           if (running && inView && !document.hidden) {
             rafId = requestAnimationFrame(loop);
-          } else {
+          } else if (inView && !document.hidden) {
             renderFrame();
           }
         }
@@ -2604,7 +2589,10 @@
           }, { rootMargin: '80px' }).observe(cv);
         }
         document.addEventListener('visibilitychange', sync);
-        window.addEventListener('themechange', renderFrame);
+        window.addEventListener('themechange', function () {
+          colors = getThemeColors();
+          renderFrame();
+        });
 
         resize();
         sync();
@@ -2718,18 +2706,26 @@
         const bestEl = document.getElementById('dodgeBest');
         if (!cv || !timerEl || !bestEl) return;
 
-        const ctx = cv.getContext('2d');
+        const ctx = cv.getContext('2d', { alpha: false });
         const CIRCLE_R = 12;
         const BULLET_SPEED = 140;
+        const BEST_KEY = 'ngkbthg-dodge-best';
         let width = 300;
         let height = 240;
         let dpr = 1;
+        let colors = getThemeColors();
 
         let active = false;
-        let startTime = 0;
+        let elapsedMs = 0;
         let bestMs = 0;
+        let lastTimerText = '';
+        let lastBestText = '';
         let playerX = 150;
         let playerY = 120;
+        let prevPlayerX = 150;
+        let prevPlayerY = 120;
+        let activeTouchId = null;
+        let inView = true;
         let bullets = [];
         let spawnAcc = 0;
         let nextSpawnInterval = 0.28;
@@ -2742,6 +2738,28 @@
           const cs = String(totalCs % 100).padStart(2, '0');
           return secs + ':' + cs;
         }
+
+        function setTimerText(ms) {
+          const next = formatDodgeTime(ms);
+          if (next !== lastTimerText) {
+            lastTimerText = next;
+            timerEl.textContent = next;
+          }
+        }
+
+        function setBestText(ms) {
+          const next = formatDodgeTime(ms);
+          if (next !== lastBestText) {
+            lastBestText = next;
+            bestEl.textContent = next;
+          }
+        }
+
+        try {
+          const savedBest = Number(localStorage.getItem(BEST_KEY));
+          if (Number.isFinite(savedBest) && savedBest > 0) bestMs = savedBest;
+        } catch (e) {}
+        setBestText(bestMs);
 
         function clampPlayer(x, y) {
           playerX = Math.max(CIRCLE_R, Math.min(width - CIRCLE_R, x));
@@ -2756,6 +2774,25 @@
           };
         }
 
+        function distSqToSegment(px, py, ax, ay, bx, by) {
+          const abx = bx - ax;
+          const aby = by - ay;
+          const lenSq = abx * abx + aby * aby;
+          if (lenSq < 1e-6) {
+            const dx = px - ax;
+            const dy = py - ay;
+            return dx * dx + dy * dy;
+          }
+          let t = ((px - ax) * abx + (py - ay) * aby) / lenSq;
+          if (t < 0) t = 0;
+          else if (t > 1) t = 1;
+          const cx = ax + abx * t;
+          const cy = ay + aby * t;
+          const dx = px - cx;
+          const dy = py - cy;
+          return dx * dx + dy * dy;
+        }
+
         function resize() {
           const rect = cv.getBoundingClientRect();
           if (rect.width < 2 || rect.height < 2) return;
@@ -2766,6 +2803,8 @@
           cv.height = Math.round(height * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           clampPlayer(playerX, playerY);
+          prevPlayerX = playerX;
+          prevPlayerY = playerY;
           render();
         }
 
@@ -2774,7 +2813,7 @@
           return base * (0.55 + Math.random() * 0.9);
         }
 
-        function spawnBullet(elapsedSec) {
+        function spawnBullet() {
           const edge = Math.floor(Math.random() * 4);
           const margin = CIRCLE_R + 4;
           let sx = 0;
@@ -2815,28 +2854,33 @@
           });
         }
 
-        function onPlayerHit(elapsedMs) {
-          if (elapsedMs > bestMs) {
-            bestMs = elapsedMs;
-            bestEl.textContent = formatDodgeTime(bestMs);
+        function onPlayerHit(finalMs) {
+          if (finalMs > bestMs) {
+            bestMs = finalMs;
+            setBestText(bestMs);
+            try {
+              localStorage.setItem(BEST_KEY, String(Math.floor(bestMs)));
+            } catch (e) {}
           }
           active = false;
+          activeTouchId = null;
           cv.classList.remove('is-playing');
-          timerEl.textContent = formatDodgeTime(elapsedMs);
-          render();
+          setTimerText(finalMs);
         }
 
         function render() {
-          const colors = getThemeColors();
           ctx.fillStyle = colors.bg;
           ctx.fillRect(0, 0, width, height);
 
           // Lighter grey bullets (always visible & flowing)
-          ctx.fillStyle = colors.isDark ? '#666666' : '#999999';
-          for (let i = 0; i < bullets.length; i++) {
-            const b = bullets[i];
+          if (bullets.length) {
+            ctx.fillStyle = colors.isDark ? '#666666' : '#999999';
             ctx.beginPath();
-            ctx.arc(b.x, b.y, CIRCLE_R, 0, Math.PI * 2);
+            for (let i = 0; i < bullets.length; i++) {
+              const b = bullets[i];
+              ctx.moveTo(b.x + CIRCLE_R, b.y);
+              ctx.arc(b.x, b.y, CIRCLE_R, 0, Math.PI * 2);
+            }
             ctx.fill();
           }
 
@@ -2850,7 +2894,7 @@
         }
 
         function loop(ts) {
-          if (document.hidden) {
+          if (document.hidden || (!inView && !active)) {
             rafId = 0;
             return;
           }
@@ -2858,21 +2902,21 @@
           const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
           lastTs = ts;
 
-          const elapsedMs = active ? ts - startTime : 0;
-          const elapsedSec = elapsedMs / 1000;
           if (active) {
-            timerEl.textContent = formatDodgeTime(elapsedMs);
+            elapsedMs += dt * 1000;
+            setTimerText(elapsedMs);
             if (elapsedMs > bestMs) {
               bestMs = elapsedMs;
-              bestEl.textContent = formatDodgeTime(bestMs);
+              setBestText(bestMs);
             }
           }
+          const elapsedSec = active ? elapsedMs / 1000 : 0;
 
           spawnAcc += dt;
           while (spawnAcc >= nextSpawnInterval) {
             spawnAcc -= nextSpawnInterval;
-            spawnBullet(elapsedSec);
-            if (Math.random() < 0.25) spawnBullet(elapsedSec);
+            spawnBullet();
+            if (Math.random() < 0.25) spawnBullet();
             nextSpawnInterval = computeNextSpawnInterval(elapsedSec);
           }
 
@@ -2887,18 +2931,20 @@
             b.y += b.vy * dt;
 
             if (b.x < -pad || b.x > width + pad || b.y < -pad || b.y > height + pad) {
-              bullets.splice(i, 1);
+              bullets[i] = bullets[bullets.length - 1];
+              bullets.pop();
               continue;
             }
 
             if (active && !hit) {
-              const dx = b.x - playerX;
-              const dy = b.y - playerY;
-              if (dx * dx + dy * dy <= hitRSq) {
+              if (distSqToSegment(b.x, b.y, prevPlayerX, prevPlayerY, playerX, playerY) <= hitRSq) {
                 hit = true;
               }
             }
           }
+
+          prevPlayerX = playerX;
+          prevPlayerY = playerY;
 
           if (hit) {
             onPlayerHit(elapsedMs);
@@ -2909,7 +2955,7 @@
         }
 
         function ensureLoop() {
-          if (!rafId && !document.hidden) {
+          if (!rafId && !document.hidden && (inView || active)) {
             lastTs = 0;
             rafId = requestAnimationFrame(loop);
           }
@@ -2918,6 +2964,8 @@
         function startRun(e) {
           const pt = getCanvasPoint(e);
           clampPlayer(pt.x, pt.y);
+          prevPlayerX = playerX;
+          prevPlayerY = playerY;
           // Clear only bullets immediately overlapping the spawn click so the rest keep flowing
           const safeRSq = (CIRCLE_R * 4.5) * (CIRCLE_R * 4.5);
           bullets = bullets.filter(function (b) {
@@ -2926,9 +2974,9 @@
             return dx * dx + dy * dy > safeRSq;
           });
           active = true;
+          elapsedMs = 0;
           cv.classList.add('is-playing');
-          startTime = performance.now();
-          timerEl.textContent = '0:00';
+          setTimerText(0);
           spawnAcc = 0;
           nextSpawnInterval = computeNextSpawnInterval(0);
           render();
@@ -2937,6 +2985,7 @@
 
         cv.addEventListener('pointerdown', function (e) {
           if (e.button !== 0 && e.pointerType === 'mouse') return;
+          if (e.pointerType !== 'mouse') activeTouchId = e.pointerId;
           if (!active) {
             startRun(e);
           } else {
@@ -2947,9 +2996,16 @@
 
         window.addEventListener('pointermove', function (e) {
           if (!active) return;
+          if (e.pointerType !== 'mouse' && e.pointerId !== activeTouchId) return;
           const pt = getCanvasPoint(e);
           clampPlayer(pt.x, pt.y);
         }, { passive: true });
+
+        function clearTouch(e) {
+          if (e.pointerId === activeTouchId) activeTouchId = null;
+        }
+        window.addEventListener('pointerup', clearTouch);
+        window.addEventListener('pointercancel', clearTouch);
 
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) {
@@ -2958,14 +3014,30 @@
               rafId = 0;
             }
             if (active) {
-              onPlayerHit(performance.now() - startTime);
+              onPlayerHit(elapsedMs);
+              render();
             }
           } else {
             ensureLoop();
           }
         });
 
-        window.addEventListener('themechange', render);
+        window.addEventListener('themechange', function () {
+          colors = getThemeColors();
+          render();
+        });
+
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (entries) {
+            inView = entries[0].isIntersecting;
+            if (inView || active) {
+              ensureLoop();
+            } else if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          }, { rootMargin: '80px' }).observe(cv);
+        }
 
         if (window.ResizeObserver) {
           new ResizeObserver(resize).observe(cv);
