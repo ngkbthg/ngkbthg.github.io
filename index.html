@@ -289,10 +289,10 @@
       color: var(--ink);
     }
 
-    /* 3. MIDDLE SPLIT SECTION (5FR / 7FR) */
+    /* 3. MIDDLE SPLIT SECTION (6FR / 6FR) */
     .split-mid {
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
       gap: 1px;
       background-color: var(--ink);
     }
@@ -1100,7 +1100,7 @@
       <div id="dodge" class="cell dodge-cell" aria-label="Bullet dodge game" data-oneko-zone="avoid">
         <div class="section-head" style="margin-bottom: 0;">
           <span class="micro">BULLET DODGE // CLICK TO SPAWN</span>
-          <span id="dodgeTimer" class="chart-readout num">0:00</span>
+          <span class="chart-readout num">BEST: <span id="dodgeBest">0:00</span> &bull; <span id="dodgeTimer">0:00</span></span>
         </div>
         <div class="dodge-stage-wrap" data-oneko-zone="avoid">
           <canvas id="dodgeCanvas" aria-label="Bullet dodge playfield"></canvas>
@@ -2711,7 +2711,8 @@
       (function initBulletDodge() {
         const cv = document.getElementById('dodgeCanvas');
         const timerEl = document.getElementById('dodgeTimer');
-        if (!cv || !timerEl) return;
+        const bestEl = document.getElementById('dodgeBest');
+        if (!cv || !timerEl || !bestEl) return;
 
         const ctx = cv.getContext('2d');
         const CIRCLE_R = 12;
@@ -2812,7 +2813,10 @@
         }
 
         function onPlayerHit(elapsedMs) {
-          if (elapsedMs > bestMs) bestMs = elapsedMs;
+          if (elapsedMs > bestMs) {
+            bestMs = elapsedMs;
+            bestEl.textContent = formatDodgeTime(bestMs);
+          }
           active = false;
           timerEl.textContent = formatDodgeTime(elapsedMs);
           render();
@@ -2832,17 +2836,7 @@
             ctx.fill();
           }
 
-          if (!active) {
-            ctx.fillStyle = colors.ink;
-            ctx.font = '700 10px "Roboto Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('CLICK TO START', width / 2, height / 2 - (bestMs > 0 ? 8 : 0));
-            if (bestMs > 0) {
-              ctx.fillText('BEST ' + formatDodgeTime(bestMs), width / 2, height / 2 + 10);
-            }
-            return;
-          }
+          if (!active) return;
 
           // Black player circle (same size as bullets)
           ctx.fillStyle = colors.ink;
@@ -2864,6 +2858,10 @@
           const elapsedSec = elapsedMs / 1000;
           if (active) {
             timerEl.textContent = formatDodgeTime(elapsedMs);
+            if (elapsedMs > bestMs) {
+              bestMs = elapsedMs;
+              bestEl.textContent = formatDodgeTime(bestMs);
+            }
           }
 
           spawnAcc += dt;
