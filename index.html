@@ -368,6 +368,13 @@
       border-top: 1px solid var(--ink);
     }
 
+    .repo-empty {
+      padding: 12px 4px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
     .repo-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto auto;
@@ -984,19 +991,19 @@
         <div class="hero-side">
           <div class="meta-pair">
             <span class="micro">HANDLE</span>
-            <span class="meta-val">@NGKBTHG</span>
+            <span id="metaHandle" class="meta-val">@NGKBTHG</span>
           </div>
           <div class="meta-pair">
             <span class="micro">OWNER</span>
-            <span class="meta-val">TIEN DUC</span>
+            <span id="metaOwner" class="meta-val">--</span>
           </div>
           <div class="meta-pair">
             <span class="micro">HOST</span>
-            <span class="meta-val">NGKBTHG.GITHUB.IO</span>
+            <span id="metaHost" class="meta-val">NGKBTHG.GITHUB.IO</span>
           </div>
           <div class="meta-pair">
             <span class="micro">JOINED</span>
-            <span class="meta-val num">2025-06-11</span>
+            <span id="metaJoined" class="meta-val num">--</span>
           </div>
         </div>
 
@@ -1011,19 +1018,19 @@
         <div class="hero-side">
           <div class="meta-pair">
             <span class="micro">INDEXED REPOS</span>
-            <span id="metaRepos" class="meta-val num">09</span>
+            <span id="metaRepos" class="meta-val num">--</span>
           </div>
           <div class="meta-pair">
-            <span class="micro">COMMITS (12M)</span>
-            <span class="meta-val num">30</span>
+            <span class="micro">FOLLOWERS</span>
+            <span id="metaFollowers" class="meta-val num">--</span>
           </div>
           <div class="meta-pair">
             <span class="micro">STARS EARNED</span>
-            <span class="meta-val num">01</span>
+            <span id="metaStars" class="meta-val num">--</span>
           </div>
           <div class="meta-pair">
-            <span class="micro">ACTIVITY</span>
-            <span class="meta-val">DEC PEAK</span>
+            <span class="micro">LATEST PUSH</span>
+            <span id="metaLatestPush" class="meta-val num">--</span>
           </div>
         </div>
       </div>
@@ -1031,23 +1038,23 @@
       <div class="subbar-grid">
         <div class="subbar-cell">
           <span class="micro">HEXBOARD IME</span>
-          <span class="subbar-num num">01&#9733;</span>
+          <span id="subHexStars" class="subbar-num num">--&#9733;</span>
           <span class="micro">KOTLIN &bull; HEXAGONAL &bull; TELEX</span>
         </div>
         <div class="subbar-cell">
           <span class="micro">STYLUS THEMES</span>
-          <span class="subbar-num num">03</span>
-          <span class="micro">WIKI &bull; 4CHAN &bull; YOUTUBE</span>
+          <span id="subStylusCount" class="subbar-num num">--</span>
+          <span id="subStylusList" class="micro">--</span>
         </div>
         <div class="subbar-cell">
           <span class="micro">DOTFILES</span>
-          <span class="subbar-num num">01</span>
+          <span id="subDotfilesCount" class="subbar-num num">--</span>
           <span class="micro">LINUX RICE &bull; GRUVBOX CSS</span>
         </div>
         <div class="subbar-cell">
           <span class="micro">INDEXED REPOS</span>
-          <span id="subRepos" class="subbar-num num">09</span>
-          <span class="micro">KOTLIN &bull; CSS &bull; JAVA &bull; C &bull; SH</span>
+          <span id="subRepos" class="subbar-num num">--</span>
+          <span id="subLangs" class="micro">--</span>
         </div>
       </div>
     </section>
@@ -1173,7 +1180,7 @@
           </p>
         </div>
         <div class="card-footer">
-          <div class="micro num">KOTLIN &bull; 01&#9733; &bull; TELEX</div>
+          <div id="cardHexMeta" class="micro num">KOTLIN &bull; --&#9733; &bull; TELEX</div>
           <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
         </div>
       </article>
@@ -1184,12 +1191,12 @@
           <a class="project-title" href="https://github.com/ngkbthg/wikipedia-gruvbox-material-css" target="_blank" rel="noopener noreferrer">
             GRUVBOX STYLUS SUITE
           </a>
-          <p class="project-desc">
-            Cohesive Gruvbox Material Dark Medium Stylus themes for Wikipedia, 4chan, and YouTube.
+          <p id="cardStylusDesc" class="project-desc">
+            Cohesive Gruvbox Material Dark Medium Stylus themes for Gmail, Wikipedia, 4chan, and YouTube.
           </p>
         </div>
         <div class="card-footer">
-          <div class="micro num">03 THEMES &bull; CSS</div>
+          <div id="cardStylusMeta" class="micro num">-- THEMES &bull; CSS</div>
           <div class="progress-track"><div class="progress-fill" style="width: 95%;"></div></div>
         </div>
       </article>
@@ -1205,7 +1212,7 @@
           </p>
         </div>
         <div class="card-footer">
-          <div class="micro num">DOTFILES &bull; CSS</div>
+          <div id="cardDotfilesMeta" class="micro num">DOTFILES &bull; CSS</div>
           <div class="progress-track"><div class="progress-fill" style="width: 90%;"></div></div>
         </div>
       </article>
@@ -1221,7 +1228,7 @@
           </p>
         </div>
         <div class="card-footer">
-          <div class="micro num">12 PATCHES &bull; 02 KERNELS</div>
+          <div id="cardMorpheMeta" class="micro num">MORPHE &bull; --&#9733; &bull; -- KERNELS</div>
           <div class="progress-track"><div class="progress-fill" style="width: 80%;"></div></div>
         </div>
       </article>
@@ -1232,15 +1239,11 @@
       <div id="domains" class="cell">
         <div class="section-head">
           <span class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</span>
-          <span id="repoCountBadge" class="micro num">SHOWING 09/09</span>
+          <span id="repoCountBadge" class="micro num">SYNCING...</span>
         </div>
 
-        <div class="pill-row" role="tablist" aria-label="Filter repositories by domain">
-          <button class="filter-pill is-active" data-domain="ALL" type="button" role="tab" aria-selected="true">ALL [09]</button>
-          <button class="filter-pill" data-domain="ANDROID" type="button" role="tab" aria-selected="false">ANDROID</button>
-          <button class="filter-pill" data-domain="STYLUS" type="button" role="tab" aria-selected="false">STYLUS</button>
-          <button class="filter-pill" data-domain="DOTFILES" type="button" role="tab" aria-selected="false">DOTFILES</button>
-          <button class="filter-pill" data-domain="KERNEL" type="button" role="tab" aria-selected="false">KERNEL</button>
+        <div id="domainPills" class="pill-row" role="tablist" aria-label="Filter repositories by domain">
+          <button class="filter-pill is-active" data-domain="ALL" type="button" role="tab" aria-selected="true">ALL [--]</button>
         </div>
 
         <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
@@ -1249,21 +1252,21 @@
       <div class="receipt-card">
         <div class="receipt-head">
           <span>RECEIPT // NGKBTHG.GITHUB.IO</span>
-          <span class="num">#2026-12-15</span>
+          <span id="receiptDate" class="num">#----</span>
         </div>
 
         <div class="receipt-table">
           <div class="receipt-kv">
             <span class="receipt-k">OWNER</span>
-            <span class="receipt-v">TIEN DUC</span>
+            <span id="receiptOwner" class="receipt-v">--</span>
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">HANDLE</span>
-            <span class="receipt-v">@NGKBTHG</span>
+            <span id="receiptHandle" class="receipt-v">@NGKBTHG</span>
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">INDEXED REPOS</span>
-            <span id="receiptRepos" class="receipt-v num">09</span>
+            <span id="receiptRepos" class="receipt-v num">--</span>
           </div>
           <div class="receipt-kv">
             <span class="receipt-k">FOCUS</span>
@@ -1289,34 +1292,95 @@
 
   <script>
     (function () {
-      const PUBLIC_REPOS = [
-        { name: 'hexboard', lang: 'KOTLIN', pushed: '2026-12-09', domain: 'ANDROID', stars: 1 },
-        { name: 'wikipedia-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
-        { name: '4chan-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
-        { name: 'youtube-gruvbox-material-css', lang: 'CSS', pushed: '2026-12-14', domain: 'STYLUS', stars: 0 },
-        { name: 'dotfiles', lang: 'CSS', pushed: '2026-12-11', domain: 'DOTFILES', stars: 0 },
-        { name: 'facebook-lite-morphe', lang: 'JAVA', pushed: '2026-12-15', domain: 'ANDROID', stars: 0 },
-        { name: 'mi439-bakasu-susfs', lang: 'SHELL', pushed: '2026-12-03', domain: 'KERNEL', stars: 0 },
-        { name: 'kernel_samsung_a7y18lte_resukisu_susfs', lang: 'C', pushed: '2026-11-27', domain: 'KERNEL', stars: 0 },
-        { name: 'goltab', lang: 'JS', pushed: '2026-10-29', domain: 'DOTFILES', stars: 0 }
-      ];
+      const GH_USER = 'ngkbthg';
+      const GH_CACHE_KEY = 'ngkbthg-gh-cache-v1';
+      const GH_CACHE_TTL = 30 * 60 * 1000;
+      const DOMAIN_ORDER = ['ANDROID', 'STYLUS', 'DOTFILES', 'KERNEL', 'WEB'];
 
       const ledgerEl = document.getElementById('repoLedger');
       const countBadgeEl = document.getElementById('repoCountBadge');
-      const filterBtns = document.querySelectorAll('.filter-pill');
+      const domainPillsEl = document.getElementById('domainPills');
+      const syncBtn = document.getElementById('syncBtn');
+
+      let liveRepos = [];
+      let activeDomain = 'ALL';
+      let isSyncing = false;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function setText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function normalizeLang(lang) {
+        if (!lang) return '\u2014';
+        if (lang === 'JavaScript') return 'JS';
+        if (lang === 'TypeScript') return 'TS';
+        return lang.toUpperCase();
+      }
+
+      function classifyDomain(repo) {
+        const text = (
+          repo.name + ' ' +
+          (repo.description || '') + ' ' +
+          (Array.isArray(repo.topics) ? repo.topics.join(' ') : '')
+        ).toLowerCase();
+        if (text.includes('gruvbox-material-css') || text.includes('stylus')) return 'STYLUS';
+        if (text.includes('kernel') || text.includes('susfs') || text.includes('bakasu') || text.includes('sukisu') || text.includes('resukisu')) return 'KERNEL';
+        if (text.includes('dotfiles')) return 'DOTFILES';
+        if (text.includes('android') || text.includes('morphe') || text.includes('hexboard') || text.includes('termux')) return 'ANDROID';
+        return 'WEB';
+      }
+
+      function renderEmptyLedger(message) {
+        ledgerEl.innerHTML = '';
+        const empty = document.createElement('div');
+        empty.className = 'repo-empty';
+        empty.textContent = message;
+        ledgerEl.appendChild(empty);
+      }
+
+      function renderDomainPills() {
+        const counts = Object.create(null);
+        liveRepos.forEach(function (r) {
+          counts[r.domain] = (counts[r.domain] || 0) + 1;
+        });
+        if (activeDomain !== 'ALL' && !counts[activeDomain]) activeDomain = 'ALL';
+
+        domainPillsEl.innerHTML = '';
+        const domains = ['ALL'].concat(DOMAIN_ORDER.filter(function (d) { return counts[d] > 0; }));
+        domains.forEach(function (d) {
+          const btn = document.createElement('button');
+          const isActive = d === activeDomain;
+          btn.className = 'filter-pill' + (isActive ? ' is-active' : '');
+          btn.setAttribute('data-domain', d);
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.textContent = d === 'ALL' ? 'ALL [' + pad2(liveRepos.length) + ']' : d;
+          domainPillsEl.appendChild(btn);
+        });
+      }
 
       function renderRepos(domain) {
+        if (!liveRepos.length) {
+          renderEmptyLedger('LOADING REPOSITORIES FROM GITHUB...');
+          return;
+        }
         const list = domain === 'ALL'
-          ? PUBLIC_REPOS
-          : PUBLIC_REPOS.filter(function (r) { return r.domain === domain; });
+          ? liveRepos
+          : liveRepos.filter(function (r) { return r.domain === domain; });
 
-        countBadgeEl.textContent = 'SHOWING ' + String(list.length).padStart(2, '0') + '/' + String(PUBLIC_REPOS.length).padStart(2, '0');
+        countBadgeEl.textContent = 'SHOWING ' + pad2(list.length) + '/' + pad2(liveRepos.length);
         ledgerEl.innerHTML = '';
 
         list.forEach(function (repo) {
           const a = document.createElement('a');
           a.className = 'repo-row';
-          a.href = 'https://github.com/ngkbthg/' + repo.name;
+          a.href = repo.url || ('https://github.com/' + GH_USER + '/' + repo.name);
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
 
@@ -1339,19 +1403,225 @@
         });
       }
 
-      filterBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          filterBtns.forEach(function (b) {
-            b.classList.remove('is-active');
-            b.setAttribute('aria-selected', 'false');
-          });
-          btn.classList.add('is-active');
-          btn.setAttribute('aria-selected', 'true');
-          renderRepos(btn.getAttribute('data-domain'));
+      domainPillsEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        activeDomain = btn.getAttribute('data-domain') || 'ALL';
+        const pills = domainPillsEl.querySelectorAll('.filter-pill');
+        pills.forEach(function (b) {
+          const match = b === btn;
+          b.classList.toggle('is-active', match);
+          b.setAttribute('aria-selected', match ? 'true' : 'false');
         });
+        renderRepos(activeDomain);
       });
 
-      renderRepos('ALL');
+      function applyGitHubData(user, repos) {
+        liveRepos = repos;
+        const repoCount = typeof user.public_repos === 'number' ? user.public_repos : repos.length;
+        const repoCountStr = pad2(repoCount);
+        const totalStars = repos.reduce(function (sum, r) { return sum + (r.stars || 0); }, 0);
+        const latestPush = repos.reduce(function (max, r) { return r.pushed > max ? r.pushed : max; }, '');
+        const handle = '@' + String(user.login || GH_USER).toUpperCase();
+        const owner = String(user.name || user.login || GH_USER).toUpperCase();
+        const host = String(user.blog || (GH_USER + '.github.io')).replace(/^https?:\/\//i, '').replace(/\/$/, '').toUpperCase();
+        const joined = user.created_at ? String(user.created_at).slice(0, 10) : '--';
+
+        setText('metaHandle', handle);
+        setText('metaOwner', owner);
+        setText('metaHost', host);
+        setText('metaJoined', joined);
+        setText('metaRepos', repoCountStr);
+        setText('metaFollowers', typeof user.followers === 'number' ? pad2(user.followers) : '--');
+        setText('metaStars', pad2(totalStars));
+        setText('metaLatestPush', latestPush || '--');
+
+        const byName = Object.create(null);
+        const langCounts = Object.create(null);
+        const stylusRepos = [];
+        const dotfilesRepos = [];
+        const kernelRepos = [];
+
+        repos.forEach(function (r) {
+          byName[r.name] = r;
+          if (r.lang && r.lang !== '\u2014') {
+            langCounts[r.lang] = (langCounts[r.lang] || 0) + 1;
+          }
+          if (r.domain === 'STYLUS') stylusRepos.push(r);
+          else if (r.domain === 'DOTFILES') dotfilesRepos.push(r);
+          else if (r.domain === 'KERNEL') kernelRepos.push(r);
+        });
+
+        const topLangs = Object.keys(langCounts)
+          .sort(function (a, b) { return langCounts[b] - langCounts[a] || a.localeCompare(b); })
+          .slice(0, 5);
+
+        const hexRepo = byName['hexboard'];
+        const hexStars = hexRepo ? pad2(hexRepo.stars) : '--';
+        const morpheRepo = byName['facebook-lite-morphe'];
+        const morpheStars = morpheRepo ? pad2(morpheRepo.stars) : '--';
+        const stylusList = stylusRepos.map(function (r) {
+          const short = r.name.replace(/-gruvbox-material-css$/i, '');
+          return (short === 'wikipedia' ? 'wiki' : short).toUpperCase();
+        });
+
+        setText('subHexStars', hexStars + '\u2605');
+        setText('subStylusCount', pad2(stylusRepos.length));
+        setText('subStylusList', stylusList.length ? stylusList.join(' \u2022 ') : '--');
+        setText('subDotfilesCount', pad2(dotfilesRepos.length));
+        setText('subRepos', repoCountStr);
+        setText('subLangs', topLangs.length ? topLangs.join(' \u2022 ') : '--');
+
+        const STYLUS_NAMES = { gmail: 'Gmail', wikipedia: 'Wikipedia', '4chan': '4chan', youtube: 'YouTube' };
+        const stylusDisplayNames = stylusRepos.map(function (r) {
+          const key = r.name.replace(/-gruvbox-material-css$/i, '').toLowerCase();
+          return STYLUS_NAMES[key] || (key.charAt(0).toUpperCase() + key.slice(1));
+        });
+        if (stylusDisplayNames.length) {
+          const formattedThemes = stylusDisplayNames.length === 1
+            ? stylusDisplayNames[0]
+            : stylusDisplayNames.length === 2
+              ? stylusDisplayNames[0] + ' and ' + stylusDisplayNames[1]
+              : stylusDisplayNames.slice(0, -1).join(', ') + ', and ' + stylusDisplayNames[stylusDisplayNames.length - 1];
+          setText('cardStylusDesc', 'Cohesive Gruvbox Material Dark Medium Stylus themes for ' + formattedThemes + '.');
+        }
+
+        setText('cardHexMeta', (hexRepo ? hexRepo.lang : 'KOTLIN') + ' \u2022 ' + hexStars + '\u2605 \u2022 TELEX');
+        setText('cardStylusMeta', pad2(stylusRepos.length) + ' THEMES \u2022 CSS');
+        setText('cardDotfilesMeta', pad2(dotfilesRepos.length) + ' REPOS \u2022 CSS');
+        setText('cardMorpheMeta', 'MORPHE \u2022 ' + morpheStars + '\u2605 \u2022 ' + pad2(kernelRepos.length) + ' KERNELS');
+
+        setText('receiptDate', latestPush ? '#' + latestPush : '#----');
+        setText('receiptOwner', owner);
+        setText('receiptHandle', handle);
+        setText('receiptRepos', repoCountStr);
+
+        renderDomainPills();
+        renderRepos(activeDomain);
+      }
+
+      function normalizeRawRepos(rawRepos) {
+        return rawRepos.map(function (r) {
+          if (r.domain && r.pushed && typeof r.stars === 'number') return r;
+          return {
+            name: r.name,
+            url: r.html_url || r.url,
+            lang: normalizeLang(r.language),
+            pushed: r.pushed_at ? String(r.pushed_at).slice(0, 10) : '--',
+            domain: classifyDomain(r),
+            stars: r.stargazers_count || 0
+          };
+        });
+      }
+
+      function formatResetTime(ms) {
+        if (!ms || !Number.isFinite(ms)) return '';
+        const d = new Date(ms);
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function syncGitHub() {
+        if (isSyncing) return;
+        isSyncing = true;
+        if (syncBtn) {
+          syncBtn.disabled = true;
+          syncBtn.textContent = 'SYNCING...';
+        }
+        Promise.all([
+          fetch('https://api.github.com/users/' + GH_USER),
+          fetch('https://api.github.com/users/' + GH_USER + '/repos?per_page=100&sort=pushed')
+        ])
+          .then(function (responses) {
+            for (let i = 0; i < responses.length; i++) {
+              const res = responses[i];
+              if (!res.ok) {
+                const err = new Error('HTTP ' + res.status);
+                if (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0') {
+                  err.rateLimited = true;
+                  const resetSec = Number(res.headers.get('x-ratelimit-reset'));
+                  err.resetAt = Number.isFinite(resetSec) && resetSec > 0 ? resetSec * 1000 : 0;
+                }
+                throw err;
+              }
+            }
+            return Promise.all([responses[0].json(), responses[1].json()]);
+          })
+          .then(function (results) {
+            const rawUser = results[0] || {};
+            const rawRepos = Array.isArray(results[1]) ? results[1] : [];
+            const user = {
+              login: rawUser.login,
+              name: rawUser.name,
+              blog: rawUser.blog,
+              created_at: rawUser.created_at,
+              public_repos: rawUser.public_repos,
+              followers: rawUser.followers
+            };
+            const repos = normalizeRawRepos(rawRepos);
+            try {
+              localStorage.setItem(GH_CACHE_KEY, JSON.stringify({
+                user: user,
+                repos: repos,
+                fetchedAt: Date.now()
+              }));
+            } catch (err) {}
+            applyGitHubData(user, repos);
+            if (syncBtn) {
+              syncBtn.textContent = 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 LIVE';
+              syncBtn.title = 'Click to query live GitHub user stats';
+            }
+          })
+          .catch(function (err) {
+            if (err && err.rateLimited) {
+              const hhmm = formatResetTime(err.resetAt);
+              if (syncBtn) {
+                syncBtn.textContent = hhmm ? 'SYNC: LIMIT ' + hhmm : 'SYNC: RATE LIMIT';
+                syncBtn.title = 'GitHub API rate limit (60/hr) reached.' + (hhmm ? ' Resets at ' + hhmm + '.' : '') + ' Showing latest snapshot.';
+              }
+              if (!liveRepos.length) {
+                if (countBadgeEl) countBadgeEl.textContent = 'RATE LIMIT';
+                renderEmptyLedger('GITHUB API RATE LIMITED' + (hhmm ? ' UNTIL ' + hhmm : '') + ' \u2014 CLICK SYNC LATER');
+              }
+              return;
+            }
+            if (liveRepos.length) {
+              if (syncBtn) syncBtn.textContent = 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 CACHED';
+            } else {
+              if (syncBtn) syncBtn.textContent = 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 OFFLINE';
+              if (countBadgeEl) countBadgeEl.textContent = 'OFFLINE';
+              renderEmptyLedger('GITHUB API UNAVAILABLE \u2014 CLICK SYNC TO RETRY');
+            }
+          })
+          .finally(function () {
+            isSyncing = false;
+            if (syncBtn) syncBtn.disabled = false;
+          });
+      }
+
+      if (syncBtn) syncBtn.addEventListener('click', syncGitHub);
+
+      (function initGitHub() {
+        let cached = null;
+        try {
+          const raw = localStorage.getItem(GH_CACHE_KEY);
+          if (raw) cached = JSON.parse(raw);
+        } catch (err) {
+          cached = null;
+        }
+        const hasValidCache = Boolean(cached && cached.user && Array.isArray(cached.repos) && cached.repos.length);
+        if (hasValidCache) {
+          applyGitHubData(cached.user, normalizeRawRepos(cached.repos));
+          if (syncBtn) {
+            const d = cached.fetchedAt ? new Date(cached.fetchedAt) : new Date();
+            syncBtn.textContent = 'SYNC: ' + formatLocalDate(d) + ' \u2022 CACHED';
+          }
+        } else {
+          renderEmptyLedger('LOADING REPOSITORIES FROM GITHUB...');
+        }
+        if (!hasValidCache || !cached.fetchedAt || (Date.now() - cached.fetchedAt > GH_CACHE_TTL)) {
+          syncGitHub();
+        }
+      })();
 
       const onekoBridge = (function () {
         const enableListeners = [];
@@ -1975,11 +2245,7 @@
         }
       })();
 
-      // Optional live GitHub profile refresh on click
-      const syncBtn = document.getElementById('syncBtn');
-      const metaReposEl = document.getElementById('metaRepos');
-      const subReposEl = document.getElementById('subRepos');
-      const receiptReposEl = document.getElementById('receiptRepos');
+      // Live local clock
       const heroKpiEl = document.getElementById('heroKpi');
       const heroClockMetaEl = document.getElementById('heroClockMeta');
 
@@ -2015,51 +2281,6 @@
       setInterval(updateLiveClock, 1000);
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) updateLiveClock();
-      });
-
-      (function initSyncButton() {
-        let savedSync = '';
-        try {
-          savedSync = localStorage.getItem('ngkbthg-last-sync') || '';
-        } catch (err) {
-          savedSync = '';
-        }
-        syncBtn.textContent = savedSync
-          ? 'SYNC: ' + savedSync + ' \u2022 CACHED'
-          : 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 READY';
-      })();
-
-      let isSyncing = false;
-      syncBtn.addEventListener('click', function () {
-        if (isSyncing) return;
-        isSyncing = true;
-        syncBtn.disabled = true;
-        syncBtn.textContent = 'SYNCING...';
-        fetch('https://api.github.com/users/ngkbthg')
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          })
-          .then(function (data) {
-            if (typeof data.public_repos === 'number') {
-              const count = String(data.public_repos).padStart(2, '0');
-              metaReposEl.textContent = count;
-              subReposEl.textContent = count;
-              if (receiptReposEl) receiptReposEl.textContent = count;
-            }
-            const syncedDate = formatLocalDate(new Date());
-            try {
-              localStorage.setItem('ngkbthg-last-sync', syncedDate);
-            } catch (err) {}
-            syncBtn.textContent = 'SYNC: ' + syncedDate + ' \u2022 LIVE';
-          })
-          .catch(function () {
-            syncBtn.textContent = 'SYNC: ' + formatLocalDate(new Date()) + ' \u2022 OFFLINE';
-          })
-          .finally(function () {
-            isSyncing = false;
-            syncBtn.disabled = false;
-          });
       });
 
       // GOLTAB (CONWAY'S GAME OF LIFE - MONOCHROME E-INK ADAPTATION)
