@@ -910,20 +910,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: #D8D6CE;
+      background-color: var(--bg);
+      color: var(--muted);
+      font-size: clamp(10px, 1.3vw, 14px);
+      font-weight: 700;
+      line-height: 1;
       user-select: none;
-    }
-
-    [data-theme="dark"] .tk-cell {
-      background-color: #2A2A2A;
     }
 
     .tk-cell.is-w {
       background-color: #F8F7F2;
+      color: #000000;
     }
 
     .tk-cell.is-b {
       background-color: #000000;
+      color: #F8F7F2;
     }
 
     .tk-cell:hover,
@@ -1457,7 +1459,7 @@
           <span id="tkReadout" class="chart-readout num">SIZE: 6X6 &bull; LEFT: 00 &bull; TIME: 000S &bull; STATE: READY</span>
         </div>
         <div class="tk-board-wrap">
-          <div id="tkBoard" class="tk-board" role="grid" aria-label="Takuzu board" data-oneko-zone="avoid"></div>
+          <div id="tkBoard" class="tk-board" role="grid" aria-label="Takuzu board" data-oneko-zone="attract"></div>
         </div>
         <div class="gol-footer">
           <div class="gol-controls">
@@ -2007,10 +2009,22 @@
       const onekoBridge = (function () {
         const enableListeners = [];
         const disableListeners = [];
+        let activeStop = null;
         return {
           ensure: function () { return Promise.resolve(null); },
           spawn: function () { return Promise.resolve(null); },
           getCat: function () { return null; },
+          claim: function (stopFn) {
+            if (activeStop && activeStop !== stopFn) {
+              const prev = activeStop;
+              activeStop = null;
+              prev();
+            }
+            activeStop = typeof stopFn === 'function' ? stopFn : null;
+          },
+          release: function (stopFn) {
+            if (!stopFn || activeStop === stopFn) activeStop = null;
+          },
           onEnable: function (fn) { if (typeof fn === 'function') enableListeners.push(fn); },
           onDisable: function (fn) { if (typeof fn === 'function') disableListeners.push(fn); },
           _notifyEnable: function (cat) { enableListeners.forEach(function (fn) { fn(cat); }); },
@@ -2254,9 +2268,12 @@
           solveBtn.classList.toggle('is-active', active);
         }
 
+        const claimStop = function () { stopSolve(false); };
+
         function stopSolve(restoreCat) {
           solveToken++;
           solving = false;
+          onekoBridge.release(claimStop);
           setSolveUi(false);
           if (explodeRestoreTimer) {
             clearTimeout(explodeRestoreTimer);
@@ -2441,6 +2458,7 @@
             explodeRestoreTimer = 0;
           }
 
+          onekoBridge.claim(claimStop);
           solving = true;
           const token = ++solveToken;
           setSolveUi(true);
@@ -4609,9 +4627,23 @@
         let timerId = 0;
         let solving = false;
         let solveToken = 0;
-        let solveCats = [];
+        let partnerCat = null;
         let solveCleanupTimer = 0;
         const peekTimers = new Map();
+        const NORMAL_NEKO_CFG = {
+          speed: 10,
+          freerunChance: 0.06,
+          bubbleChance: 0.5,
+          sleepEnabled: true,
+          opacity: 1
+        };
+        const SOLVE_NEKO_CFG = {
+          speed: 18,
+          freerunChance: 0,
+          bubbleChance: 0,
+          sleepEnabled: false,
+          opacity: 1
+        };
 
         function stopTimer() {
           if (timerId) {
@@ -4738,6 +4770,8 @@
               (isF ? ' is-fixed' : '') +
               (keepPeek ? ' is-peek' : '') +
               (isE ? ' is-err' : '');
+            const nextText = v === -1 ? '\u00B7' : '';
+            if (btn.textContent !== nextText) btn.textContent = nextText;
             const r = Math.floor(i / size) + 1;
             const c = (i % size) + 1;
             btn.setAttribute('aria-label', 'R' + r + 'C' + c + ' ' +
@@ -4777,22 +4811,32 @@
           solveBtn.classList.toggle('is-active', active);
         }
 
-        function destroySolveCats() {
-          for (let i = 0; i < solveCats.length; i++) {
-            try { solveCats[i].destroy(); } catch (e) {}
+        function destroyPartnerCat() {
+          if (partnerCat) {
+            try { partnerCat.destroy(); } catch (e) {}
+            partnerCat = null;
           }
-          solveCats = [];
         }
 
-        function stopSolve() {
+        const claimStop = function () { stopSolve(false); };
+
+        function stopSolve(restoreMain) {
           solveToken++;
           solving = false;
+          onekoBridge.release(claimStop);
           setSolveUi(false);
           if (solveCleanupTimer) {
             clearTimeout(solveCleanupTimer);
             solveCleanupTimer = 0;
           }
-          destroySolveCats();
+          destroyPartnerCat();
+          if (restoreMain !== false) {
+            const cat = onekoBridge.getCat();
+            if (cat) {
+              cat.update(NORMAL_NEKO_CFG);
+              cat.follow();
+            }
+          }
         }
 
         function sleep(ms) {
@@ -4803,18 +4847,9 @@
           const btn = cells[idx];
           if (!btn) return Promise.resolve(false);
           const rect = btn.getBoundingClientRect();
-          const outOfView =
-            rect.top < 8 ||
-            rect.bottom > window.innerHeight - 8 ||
-            rect.left < 8 ||
-            rect.right > window.innerWidth - 8;
-          if (outOfView) {
-            btn.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
-          }
-          const r2 = btn.getBoundingClientRect();
           const target = {
-            x: r2.left + r2.width / 2,
-            y: r2.top + r2.height / 2
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
           };
           return Promise.race([
             cat.goTo(target).then(function () { return true; }),
@@ -4858,7 +4893,7 @@
               }
               board[idx] = targetVal;
               validateAndSync();
-              cat.say(label, { duration: 900 });
+              if (status !== 'SOLVED') cat.say(label, { duration: 900 });
               await sleep(100);
             }
           }
@@ -4866,51 +4901,69 @@
 
         async function startSolve() {
           if (solving) {
-            stopSolve();
+            stopSolve(true);
             return;
           }
           if (status === 'SOLVED') {
             startNewPuzzle(size);
           }
-          stopSolve();
+          stopSolve(false);
+          onekoBridge.claim(claimStop);
           solving = true;
           const token = ++solveToken;
           setSolveUi(true);
 
+          const bRect = boardEl.getBoundingClientRect();
+          if (bRect.top < 8 || bRect.bottom > window.innerHeight - 8) {
+            boardEl.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
+          }
           const rect = boardEl.getBoundingClientRect();
-          const cfg = { speed: 18, freerunChance: 0, bubbleChance: 0, sleepEnabled: false, opacity: 1 };
-          const cats = await Promise.all([
-            onekoBridge.spawn(Object.assign({}, cfg, { startPosition: { x: Math.max(24, rect.left), y: Math.max(24, rect.top) } })),
-            onekoBridge.spawn(Object.assign({}, cfg, { startPosition: { x: Math.min(window.innerWidth - 24, rect.right), y: Math.min(window.innerHeight - 24, rect.bottom) } }))
-          ]);
+          const partnerPos = {
+            x: Math.min(window.innerWidth - 24, Math.max(24, rect.right - 16)),
+            y: Math.min(window.innerHeight - 24, Math.max(24, rect.bottom - 16))
+          };
 
-          if (token !== solveToken || !cats[0] || !cats[1]) {
-            for (let i = 0; i < cats.length; i++) {
-              if (cats[i]) { try { cats[i].destroy(); } catch (e) {} }
-            }
-            if (token === solveToken) stopSolve();
+          const cats = await Promise.all([
+            onekoBridge.ensure(),
+            onekoBridge.spawn(Object.assign({}, SOLVE_NEKO_CFG, { initialPos: partnerPos }))
+          ]);
+          const mainCat = cats[0];
+          const extraCat = cats[1];
+
+          if (token !== solveToken || !mainCat || !extraCat) {
+            if (extraCat) { try { extraCat.destroy(); } catch (e) {} }
+            if (token === solveToken) stopSolve(false);
             return;
           }
 
-          solveCats = cats;
+          partnerCat = extraCat;
+          mainCat.update(SOLVE_NEKO_CFG);
+
           await Promise.all([
-            runCat(cats[0], 0, 'white.', token),
-            runCat(cats[1], 1, 'black.', token)
+            runCat(mainCat, 0, 'white.', token),
+            runCat(extraCat, 1, 'black.', token)
           ]);
 
           if (token !== solveToken) return;
           if (status === 'SOLVED') {
-            cats[0].sit();
-            cats[1].sit();
-            cats[0].say('ez', { duration: 2200 });
-            cats[1].say('ez', { duration: 2200 });
+            mainCat.sit();
+            extraCat.sit();
+            mainCat.say('ez', { duration: 2200 });
+            extraCat.say('ez', { duration: 2200 });
             solving = false;
+            onekoBridge.release(claimStop);
             setSolveUi(false);
             solveCleanupTimer = setTimeout(function () {
-              if (token === solveToken) destroySolveCats();
+              solveCleanupTimer = 0;
+              destroyPartnerCat();
+              const c = onekoBridge.getCat();
+              if (c && !solving) {
+                c.update(NORMAL_NEKO_CFG);
+                c.follow();
+              }
             }, 2200);
           } else {
-            stopSolve();
+            stopSolve(true);
           }
         }
 
@@ -5026,6 +5079,9 @@
         });
 
         if (solveBtn) solveBtn.addEventListener('click', startSolve);
+        onekoBridge.onDisable(function () {
+          if (solving || partnerCat || solveCleanupTimer) stopSolve(false);
+        });
 
         newBtn.addEventListener('click', function () {
           startNewPuzzle(size);
