@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NGKBTHG // TIEN DUC — E-INK INDEX</title>
+  <title>playground</title>
   <meta name="description" content="Tien Duc (@ngkbthg) — Hexboard IME, Gruvbox Stylus CSS, Linux dotfiles, and Android patches." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1289,7 +1289,7 @@
         <div class="section-head" style="margin-bottom: 0;">
           <div class="game-tabs" role="tablist" aria-label="Mini-game mode">
             <button id="tabMsBtn" class="game-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="msPane">MINESWEEPER</button>
-            <button id="tabChessBtn" class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="chessPane">CHESS // AI</button>
+            <button id="tabChessBtn" class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="chessPane">CHESS</button>
           </div>
           <span id="msReadout" class="chart-readout num">MINES: 16 &bull; TIME: 000S &bull; STATE: READY</span>
           <span id="chessReadout" class="chart-readout num" hidden>READY &bull; WHITE TO MOVE</span>
@@ -1324,8 +1324,9 @@
               <button id="chessNewBtn" class="gol-btn" type="button">NEW GAME</button>
               <button id="chessFlipBtn" class="gol-btn" type="button">SIDE: WHITE</button>
               <button id="chessUndoBtn" class="gol-btn" type="button">UNDO</button>
+              <button id="chessEloBtn" class="gol-btn" type="button">ELO: 1200</button>
             </div>
-            <span id="chessMeta" class="micro num">CLICK TO MOVE &bull; ~1500 ELO</span>
+            <span id="chessMeta" class="micro num">CLICK TO MOVE &bull; 1200 ELO</span>
           </div>
         </div>
       </div>
@@ -2467,7 +2468,7 @@
         resetGame();
       })();
 
-      // CHESS VS AI (LAZY ESM CHESS.JS + BLOB MODULE WEB WORKER)
+      // CHESS (LAZY BOARD VALIDATION + 0X88 TT WORKER)
       (function initChess() {
         const CHESS_ESM_URL = 'https://cdn.jsdelivr.net/npm/chess.js@1.1.0/+esm';
         const tabMsBtn = document.getElementById('tabMsBtn');
@@ -2481,6 +2482,7 @@
         const newBtn = document.getElementById('chessNewBtn');
         const flipBtn = document.getElementById('chessFlipBtn');
         const undoBtn = document.getElementById('chessUndoBtn');
+        const eloBtn = document.getElementById('chessEloBtn');
         const metaEl = document.getElementById('chessMeta');
         if (!tabMsBtn || !tabChessBtn || !boardEl) return;
 
@@ -2822,7 +2824,7 @@
           "  return best;",
           "}",
           "self.onmessage = (e) => {",
-          "  const { reqId, fen, maxDepth = 10, budgetMs = 400 } = e.data;",
+          "  const { reqId, fen, maxDepth = 10, budgetMs = 400, noise = 0 } = e.data;",
           "  const t0 = performance.now(); deadline = t0 + budgetMs; nodes = 0; stopped = false;",
           "  killer1.fill(0); killer2.fill(0);",
           "  loadFen(fen);",
@@ -2836,7 +2838,7 @@
           "  for (let d = 1; d <= maxDepth; d++) {",
           "    for (let i = 0; i < legalMoves.length; i++) moveBuf[i] = legalMoves[i];",
           "    scoreMoves(0, legalMoves.length, bestMove);",
-          "    let alpha = -Infinity, beta = Infinity, curBest = legalMoves[0], curScore = -Infinity;",
+          "    let alpha = -Infinity, beta = Infinity, curBest = legalMoves[0], curScore = -Infinity, curPick = -Infinity;",
           "    repLo[0] = hashLo; repHi[0] = hashHi;",
           "    for (let i = 0; i < legalMoves.length; i++) {",
           "      const m = pickMove(0, i, legalMoves.length);",
@@ -2844,8 +2846,9 @@
           "      const sc = -negamax(d - 1, -beta, -alpha, 1);",
           "      unmakeMove(m, 0);",
           "      if (stopped && d > 1) break;",
-          "      if (sc > curScore) { curScore = sc; curBest = m; }",
-          "      if (sc > alpha) alpha = sc;",
+          "      const pickSc = (noise > 0 && Math.abs(sc) < MATE - 128) ? sc + Math.round((Math.random() - 0.5) * 2 * noise) : sc;",
+          "      if (pickSc > curPick) { curPick = pickSc; curScore = sc; curBest = m; }",
+          "      if (noise === 0 && sc > alpha) alpha = sc;",
           "    }",
           "    if (stopped && d > 1) break;",
           "    bestMove = curBest; bestScore = curScore; completed = d;",
@@ -2868,6 +2871,7 @@
         let aiThinking = false;
         let activeReqId = 0;
         let sqButtons = null;
+        let aiElo = 1200;
 
         function switchTab(mode) {
           const isChess = mode === 'chess';
@@ -2913,7 +2917,7 @@
           if (game) { renderBoard(); return; }
           if (loadPromise) return;
           buildBoardDom();
-          if (chessReadout) chessReadout.textContent = 'LOADING CHESS.JS...';
+          if (chessReadout) chessReadout.textContent = 'LOADING ENGINE...';
           loadPromise = import(CHESS_ESM_URL)
             .then(function (mod) {
               ChessCtor = mod.Chess;
@@ -2946,7 +2950,7 @@
             })
             .catch(function () {
               loadPromise = null;
-              if (chessReadout) chessReadout.textContent = 'FAILED TO LOAD CHESS.JS';
+              if (chessReadout) chessReadout.textContent = 'FAILED TO LOAD ENGINE';
             });
         }
 
@@ -3034,7 +3038,10 @@
           if (!game || !worker || game.isGameOver() || game.turn() === playerColor) return;
           aiThinking = true;
           updateStatus();
-          worker.postMessage({ reqId: ++activeReqId, fen: game.fen(), maxDepth: 10, budgetMs: 400 });
+          const cfg = aiElo === 1200
+            ? { maxDepth: 2, budgetMs: 80, noise: 65 }
+            : { maxDepth: 10, budgetMs: 400, noise: 0 };
+          worker.postMessage({ reqId: ++activeReqId, fen: game.fen(), maxDepth: cfg.maxDepth, budgetMs: cfg.budgetMs, noise: cfg.noise });
         }
 
         function commitPlayerMove(moveObj) {
@@ -3089,7 +3096,7 @@
           selectedSq = null;
           legalTargets = [];
           lastMove = null;
-          if (metaEl) metaEl.textContent = 'CLICK TO MOVE \u2022 ~1500 ELO';
+          if (metaEl) metaEl.textContent = 'CLICK TO MOVE \u2022 ' + aiElo + ' ELO';
           renderBoard();
           if (playerColor === 'b') requestAiMove();
         });
@@ -3125,6 +3132,14 @@
           syncLastMoveFromHistory();
           renderBoard();
         });
+
+        if (eloBtn) {
+          eloBtn.addEventListener('click', function () {
+            aiElo = aiElo === 1200 ? 1700 : 1200;
+            eloBtn.textContent = 'ELO: ' + aiElo;
+            if (!aiThinking && metaEl) metaEl.textContent = 'CLICK TO MOVE \u2022 ' + aiElo + ' ELO';
+          });
+        }
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && promoPending) {
@@ -3861,7 +3876,7 @@
 
         const ctx = cv.getContext('2d', { alpha: false });
         const CIRCLE_R = 12;
-        const BULLET_SPEED = 140;
+        const BULLET_SPEED = 185;
         const BEST_KEY = 'ngkbthg-dodge-best';
         let width = 300;
         let height = 240;
