@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>playground</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F8F7F2'%3END%3C/text%3E%3C/svg%3E" />
   <meta name="description" content="Tien Duc (@ngkbthg) — Hexboard IME, Gruvbox Stylus CSS, Linux dotfiles, and Android patches." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,7 +47,6 @@
       font-family: var(--font-mono);
       font-size: 13px;
       line-height: 1.45;
-      cursor: crosshair;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -61,7 +61,7 @@
     a {
       color: inherit;
       text-decoration: none;
-      cursor: crosshair;
+      cursor: pointer;
     }
 
     button {
@@ -70,7 +70,45 @@
       background: transparent;
       border: none;
       padding: 0;
-      cursor: crosshair;
+      cursor: pointer;
+    }
+
+    h1, h2 {
+      margin: 0;
+      font: inherit;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 9999;
+      background-color: var(--ink);
+      color: var(--bg);
+      border: 1px solid var(--bg);
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .skip-link:focus-visible {
+      top: 16px;
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
     }
 
     .micro {
@@ -96,7 +134,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 1px;
-      overflow: hidden;
+      overflow: clip;
     }
 
     .bento-frame > * {
@@ -940,17 +978,24 @@
       outline-color: #F8F7F2;
     }
 
-    .tk-cell.is-fixed.is-peek::before {
+    .tk-cell.is-fixed::before {
       content: '';
       position: absolute;
-      width: 22%;
-      height: 22%;
+      width: 14%;
+      height: 14%;
       background-color: #000000;
+      opacity: 0.38;
       pointer-events: none;
     }
 
-    .tk-cell.is-fixed.is-b.is-peek::before {
+    .tk-cell.is-fixed.is-b::before {
       background-color: #F8F7F2;
+    }
+
+    .tk-cell.is-fixed.is-peek::before {
+      width: 24%;
+      height: 24%;
+      opacity: 1;
     }
 
     .tk-cell.is-err {
@@ -1057,6 +1102,7 @@
       display: block;
       width: 100%;
       height: 100%;
+      cursor: crosshair;
     }
 
     /* 4. BOTTOM 4-CARD ROW */
@@ -1137,18 +1183,26 @@
       justify-content: flex-start;
       gap: 14px;
       min-width: 0;
+      position: sticky;
+      top: 16px;
+      align-self: start;
     }
 
     .receipt-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--bg);
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
+    }
+
+    .receipt-head > :last-child {
+      white-space: nowrap;
     }
 
     .receipt-table {
@@ -1232,6 +1286,9 @@
       .footer-split {
         grid-template-columns: minmax(0, 1fr);
       }
+      .receipt-card {
+        position: static;
+      }
     }
 
     @media (max-width: 600px) {
@@ -1250,16 +1307,53 @@
       .topo-wrap {
         height: 240px;
       }
+      .ms-board-wrap {
+        overflow-x: auto;
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+      }
+      .ms-board {
+        min-width: calc(var(--ms-cols, 12) * 26px);
+      }
+      .status-pill,
+      .gol-btn,
+      .game-tab,
+      .filter-pill,
+      .receipt-btn {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .repo-toggle {
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .ms-shake,
+      .ms-boom-flash,
+      .ms-boom-ring,
+      .ms-boom-part {
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="bento-frame">
+  <a class="skip-link" href="#main">SKIP TO CONTENT</a>
+  <main id="main" class="bento-frame">
     <!-- 1. TOP HEADER BAR -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-badge" aria-hidden="true">ND</span>
-        <span>NGKBTHG // TIEN DUC</span>
+        <h1>NGKBTHG // TIEN DUC</h1>
       </div>
       <nav class="topnav" aria-label="Primary">
         <a href="#index">INDEX</a>
@@ -1293,6 +1387,7 @@
 
     <!-- 2. HERO SECTION + 4-COLUMN SUB-BAR -->
     <section id="index" aria-label="Overview">
+      <h2 class="sr-only">Overview</h2>
       <div class="hero-grid">
         <div class="hero-side">
           <div class="meta-pair">
@@ -1370,7 +1465,7 @@
       <!-- LEFT CELL: BULLET DODGE -->
       <div id="dodge" class="cell dodge-cell" aria-label="Bullet dodge game" data-oneko-zone="avoid">
         <div class="section-head" style="margin-bottom: 0;">
-          <span class="micro">BULLET DODGE // CLICK TO SPAWN</span>
+          <h2 class="micro">BULLET DODGE // CLICK TO SPAWN</h2>
           <span class="chart-readout num">BEST: <span id="dodgeBest">0:00</span> &bull; <span id="dodgeTimer">0:00</span></span>
         </div>
         <div class="dodge-stage-wrap" data-oneko-zone="avoid">
@@ -1380,6 +1475,7 @@
 
       <!-- RIGHT CELL: INTERACTIVE MINESWEEPER / CHESS -->
       <div id="minesweeper" class="chart-cell">
+        <h2 class="sr-only">Minesweeper and Chess</h2>
         <div class="section-head" style="margin-bottom: 0;">
           <div class="game-tabs" role="tablist" aria-label="Mini-game mode">
             <button id="tabMsBtn" class="game-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="msPane">MINESWEEPER</button>
@@ -1430,10 +1526,10 @@
     <section class="split-gol" aria-label="Goltab Game of Life and Takuzu">
       <div id="goltab" class="cell gol-cell" aria-label="Goltab Game of Life">
         <div class="section-head" style="margin-bottom: 0;">
-          <span class="micro">
+          <h2 class="micro">
             GOLTAB // CONWAY'S GAME OF LIFE &bull;
             <a href="https://github.com/ngkbthg/goltab" target="_blank" rel="noopener noreferrer" style="color: var(--ink); text-decoration: underline;">GITHUB &#8599;</a>
-          </span>
+          </h2>
           <span id="golStats" class="chart-readout num">GEN: 0000 &bull; POP: 000 &bull; STATE: RUNNING</span>
         </div>
 
@@ -1455,7 +1551,7 @@
       <!-- 3.55 TAKUZU BINARY PUZZLE -->
       <div id="takuzu" class="cell gol-cell" aria-label="Takuzu binary puzzle">
         <div class="section-head" style="margin-bottom: 0;">
-          <span class="micro">TAKUZU // BINARY PUZZLE</span>
+          <h2 class="micro">TAKUZU // BINARY PUZZLE</h2>
           <span id="tkReadout" class="chart-readout num">SIZE: 6X6 &bull; LEFT: 00 &bull; TIME: 000S &bull; STATE: READY</span>
         </div>
         <div class="tk-board-wrap">
@@ -1467,6 +1563,7 @@
             <button class="gol-btn tk-size is-active" data-size="6" type="button">6X6</button>
             <button class="gol-btn tk-size" data-size="8" type="button">8X8</button>
             <button class="gol-btn tk-size" data-size="12" type="button">12X12</button>
+            <button id="tkModeBtn" class="gol-btn" type="button" aria-pressed="false">MODE: WHITE</button>
             <button id="tkClearBtn" class="gol-btn" type="button">CLEAR</button>
             <button id="tkSolveBtn" class="gol-btn" type="button" aria-pressed="false">SOLVE</button>
             <button id="tkNewBtn" class="gol-btn" type="button">NEW</button>
@@ -1480,7 +1577,7 @@
     <section id="specimen" class="split-specimen" aria-label="Press Start 2P Specimen and Flowing Topography">
       <div class="cell specimen-cell">
         <div class="section-head">
-          <span class="micro">PRESS START 2P // WEIGHT CASCADE</span>
+          <h2 class="micro">PRESS START 2P // WEIGHT CASCADE</h2>
           <span class="micro num">09 LINES &bull; BOLD&rarr;LIGHT</span>
         </div>
 
@@ -1504,7 +1601,7 @@
 
       <div class="chart-cell">
         <div class="section-head" style="margin-bottom: 0;">
-          <span class="micro">TOPOGRAPHY // ISOLINE FIELD</span>
+          <h2 class="micro">TOPOGRAPHY // ISOLINE FIELD</h2>
           <span id="topoStats" class="chart-readout num">LVL: 10 &bull; PHASE: 00.00 &bull; FLOW</span>
         </div>
 
@@ -1523,6 +1620,7 @@
 
     <!-- 4. BOTTOM 4-CARD ROW -->
     <section id="projects" class="cards-4" aria-label="Featured Projects">
+      <h2 class="sr-only">Featured Projects</h2>
       <article class="project-card">
         <div>
           <div class="micro">01 &bull; ANDROID IME</div>
@@ -1592,7 +1690,7 @@
     <footer id="log" class="footer-split">
       <div id="domains" class="cell">
         <div class="section-head">
-          <span class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</span>
+          <h2 class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</h2>
           <span id="repoCountBadge" class="micro num">SYNCING...</span>
         </div>
 
@@ -1606,7 +1704,7 @@
 
       <div class="receipt-card">
         <div class="receipt-head">
-          <span>RECEIPT // NGKBTHG.GITHUB.IO</span>
+          <h2>RECEIPT // NGKBTHG.GITHUB.IO</h2>
           <span id="receiptDate" class="num">#----</span>
         </div>
 
@@ -3374,6 +3472,23 @@
         if (!document.hidden) updateLiveClock();
       });
 
+      const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      function observeResize(el, fn) {
+        let raf = 0;
+        function schedule() {
+          if (raf) return;
+          raf = requestAnimationFrame(function () {
+            raf = 0;
+            fn();
+          });
+        }
+        if (window.ResizeObserver) {
+          new ResizeObserver(schedule).observe(el);
+        } else {
+          window.addEventListener('resize', schedule);
+        }
+      }
+
       // GOLTAB (CONWAY'S GAME OF LIFE - MONOCHROME E-INK ADAPTATION)
       (function initGoltab() {
         const section = document.getElementById('goltab');
@@ -3390,7 +3505,8 @@
 
         let cols = 0, rows = 0, cell = CELL, gap = 1, img;
         let grid = new Uint8Array(0), next = grid;
-        let running = true, drawing = false, drawPointerId = null, dirty = false, timer = 0, idle = 0, hist = [], px = 0, py = 0;
+        let running = !(reducedMotionQuery && reducedMotionQuery.matches);
+        let drawing = false, drawPointerId = null, dirty = false, timer = 0, idle = 0, hist = [], px = 0, py = 0;
         let gen = 0, lastPop = 0, golHovered = false, inView = true;
         let colors = getThemeColors();
 
@@ -3577,10 +3693,14 @@
           grid.fill(0); hist = []; idle = 0; gen = 0; lastPop = 0; running = false; sync(); wake();
         });
 
-        if (window.ResizeObserver) {
-          new ResizeObserver(resize).observe(cv);
-        } else {
-          window.addEventListener('resize', resize);
+        observeResize(cv, resize);
+        if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+          reducedMotionQuery.addEventListener('change', function (e) {
+            if (e.matches) {
+              running = false;
+              sync();
+            }
+          });
         }
         document.addEventListener('visibilitychange', function () { sync(); wake(); });
         window.addEventListener('themechange', function () { colors = getThemeColors(); drawGridBg(); wake(); });
@@ -3745,11 +3865,15 @@
         function resize() {
           const rect = cv.getBoundingClientRect();
           if (!rect.width || !rect.height) return;
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+          const nextW = Math.round(rect.width * nextDpr);
+          const nextH = Math.round(rect.height * nextDpr);
+          if (nextW === cv.width && nextH === cv.height && nextDpr === dpr) return;
+          dpr = nextDpr;
           cssW = rect.width;
           cssH = rect.height;
-          cv.width = Math.round(cssW * dpr);
-          cv.height = Math.round(cssH * dpr);
+          cv.width = nextW;
+          cv.height = nextH;
           gx = Math.ceil(cssW / STEP) + 1;
           gy = Math.ceil(cssH / STEP) + 1;
           vals = new Float32Array(gx * gy);
@@ -3889,10 +4013,14 @@
           sync();
         });
 
-        if (window.ResizeObserver) {
-          new ResizeObserver(resize).observe(cv);
-        } else {
-          window.addEventListener('resize', resize);
+        observeResize(cv, resize);
+        if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+          reducedMotionQuery.addEventListener('change', function (e) {
+            if (e.matches) {
+              running = false;
+              sync();
+            }
+          });
         }
         if (window.IntersectionObserver) {
           new IntersectionObserver(function (entries) {
@@ -4125,9 +4253,13 @@
         function resize() {
           const rect = cv.getBoundingClientRect();
           if (rect.width < 2 || rect.height < 2) return;
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          width = Math.round(rect.width);
-          height = Math.round(rect.height);
+          const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+          const nextW = Math.round(rect.width);
+          const nextH = Math.round(rect.height);
+          if (nextW === width && nextH === height && nextDpr === dpr) return;
+          dpr = nextDpr;
+          width = nextW;
+          height = nextH;
           cv.width = Math.round(width * dpr);
           cv.height = Math.round(height * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4369,11 +4501,7 @@
           }, { rootMargin: '80px' }).observe(cv);
         }
 
-        if (window.ResizeObserver) {
-          new ResizeObserver(resize).observe(cv);
-        } else {
-          window.addEventListener('resize', resize);
-        }
+        observeResize(cv, resize);
         resize();
         ensureLoop();
       })();
@@ -4383,6 +4511,7 @@
         const boardEl = document.getElementById('tkBoard');
         const readoutEl = document.getElementById('tkReadout');
         const clearBtn = document.getElementById('tkClearBtn');
+        const modeBtn = document.getElementById('tkModeBtn');
         const solveBtn = document.getElementById('tkSolveBtn');
         const newBtn = document.getElementById('tkNewBtn');
         const sizeBtns = Array.prototype.slice.call(document.querySelectorAll('.tk-size'));
@@ -4618,6 +4747,7 @@
         }
 
         let size = 6;
+        let placeMode = 0;
         let board = new Int8Array(size * size);
         let fixed = new Uint8Array(size * size);
         let solution = new Int8Array(size * size);
@@ -5016,15 +5146,24 @@
         boardEl.addEventListener('click', function (e) {
           const btn = e.target.closest('.tk-cell');
           if (!btn) return;
-          setCell(Number(btn.getAttribute('data-i')), 0);
+          setCell(Number(btn.getAttribute('data-i')), placeMode);
         });
 
         boardEl.addEventListener('contextmenu', function (e) {
           const btn = e.target.closest('.tk-cell');
           if (!btn) return;
           e.preventDefault();
-          setCell(Number(btn.getAttribute('data-i')), 1);
+          setCell(Number(btn.getAttribute('data-i')), placeMode ^ 1);
         });
+
+        if (modeBtn) {
+          modeBtn.addEventListener('click', function () {
+            placeMode = placeMode ? 0 : 1;
+            modeBtn.textContent = placeMode ? 'MODE: BLACK' : 'MODE: WHITE';
+            modeBtn.setAttribute('aria-pressed', placeMode ? 'true' : 'false');
+            modeBtn.classList.toggle('is-active', placeMode === 1);
+          });
+        }
 
         boardEl.addEventListener('keydown', function (e) {
           const btn = e.target.closest('.tk-cell');
