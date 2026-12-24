@@ -133,8 +133,8 @@ export function initBackground() {
       const isIndex = l % 3 === 0;
       ctx.beginPath();
       ctx.strokeStyle = isIndex ? c.ink : c.muted;
-      ctx.lineWidth = isIndex ? 1.4 : 0.9;
-      ctx.globalAlpha = isIndex ? 0.45 : 0.24;
+      ctx.lineWidth = isIndex ? 0.9 : 0.55;
+      ctx.globalAlpha = isIndex ? 0.34 : 0.18;
 
       for (let j = 0; j < gy - 1; j++) {
         const y0 = j * TOPO_STEP;

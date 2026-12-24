@@ -194,7 +194,16 @@ export function initBulletDodge() {
       ctx.fill();
     }
 
-    if (!active) return;
+    if (!active) {
+      ctx.fillStyle = colors.muted;
+      ctx.globalAlpha = 0.65;
+      ctx.font = "500 10px 'Roboto Mono', ui-monospace, monospace";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('CLICK OR TAP TO PLAY', width / 2, height - 14);
+      ctx.globalAlpha = 1;
+      return;
+    }
 
     // Black player circle (same size as bullets)
     ctx.fillStyle = colors.ink;
