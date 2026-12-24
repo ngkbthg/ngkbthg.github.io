@@ -1,10 +1,5 @@
 export function initChess() {
   const CHESS_ESM_URL = 'https://cdn.jsdelivr.net/npm/chess.js@1.1.0/+esm';
-  const tabMsBtn = document.getElementById('tabMsBtn');
-  const tabChessBtn = document.getElementById('tabChessBtn');
-  const msPane = document.getElementById('msPane');
-  const chessPane = document.getElementById('chessPane');
-  const msReadout = document.getElementById('msReadout');
   const chessReadout = document.getElementById('chessReadout');
   const boardEl = document.getElementById('chessBoard');
   const promoEl = document.getElementById('chessPromo');
@@ -12,10 +7,9 @@ export function initChess() {
   const flipBtn = document.getElementById('chessFlipBtn');
   const undoBtn = document.getElementById('chessUndoBtn');
   const eloBtn = document.getElementById('chessEloBtn');
-  const metaEl = document.getElementById('chessMeta');
-  if (!tabMsBtn || !tabChessBtn || !boardEl) return;
+  if (!boardEl) return;
 
-  const MERIDA_BASE = 'https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/merida/';
+  const MERIDA_BASE = 'assets/pieces/';
   function pieceHtml(color, type) {
     const src = MERIDA_BASE + color + type.toUpperCase() + '.svg';
     return '<img class="chess-piece is-' + color + '" src="' + src + '" alt="" draggable="false">';
@@ -401,26 +395,7 @@ export function initChess() {
   let activeReqId = 0;
   let sqButtons = null;
   let aiElo = 1200;
-
-  function switchTab(mode) {
-    const isChess = mode === 'chess';
-    if (isChess) {
-      const msSolveBtn = document.getElementById('msSolveBtn');
-      if (msSolveBtn && msSolveBtn.getAttribute('aria-pressed') === 'true') msSolveBtn.click();
-    }
-    tabMsBtn.classList.toggle('is-active', !isChess);
-    tabMsBtn.setAttribute('aria-selected', String(!isChess));
-    tabChessBtn.classList.toggle('is-active', isChess);
-    tabChessBtn.setAttribute('aria-selected', String(isChess));
-    if (msPane) msPane.hidden = isChess;
-    if (chessPane) chessPane.hidden = !isChess;
-    if (msReadout) msReadout.hidden = isChess;
-    if (chessReadout) chessReadout.hidden = !isChess;
-    if (isChess) ensureChessLoaded();
-  }
-
-  tabMsBtn.addEventListener('click', function () { switchTab('ms'); });
-  tabChessBtn.addEventListener('click', function () { switchTab('chess'); });
+  let paneActive = true;
 
   function buildBoardDom() {
     if (sqButtons) return;
@@ -431,14 +406,33 @@ export function initChess() {
       btn.type = 'button';
       btn.className = 'chess-sq';
       btn.setAttribute('role', 'gridcell');
+      btn.setAttribute('data-i', String(i));
       sqButtons.push(btn);
       frag.appendChild(btn);
     }
     boardEl.appendChild(frag);
     boardEl.addEventListener('click', function (e) {
+      if (!paneActive) return;
       const btn = e.target.closest('.chess-sq');
       if (!btn || !game) return;
       handleSquareClick(btn.getAttribute('data-sq'));
+    });
+    boardEl.addEventListener('keydown', function (e) {
+      if (!paneActive) return;
+      const k = e.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'ArrowDown' && k !== 'ArrowUp') return;
+      const btn = e.target.closest('.chess-sq');
+      if (!btn) return;
+      e.preventDefault();
+      const idx = Number(btn.getAttribute('data-i'));
+      let r = Math.floor(idx / 8);
+      let c = idx % 8;
+      if (k === 'ArrowRight') c = (c + 1) % 8;
+      else if (k === 'ArrowLeft') c = (c + 7) % 8;
+      else if (k === 'ArrowDown') r = (r + 1) % 8;
+      else if (k === 'ArrowUp') r = (r + 7) % 8;
+      const nextBtn = sqButtons[r * 8 + c];
+      if (nextBtn) nextBtn.focus();
     });
   }
 
@@ -465,13 +459,6 @@ export function initChess() {
           if (msg.move) {
             const res = game.move(msg.move);
             if (res) lastMove = { from: res.from, to: res.to };
-          }
-          if (metaEl) {
-            const wScore = playerColor === 'w' ? -msg.score : msg.score;
-            const evalStr = Math.abs(wScore) >= 99000
-              ? (wScore > 0 ? '+M' : '-M')
-              : ((wScore >= 0 ? '+' : '') + (wScore / 100).toFixed(1));
-            metaEl.textContent = 'D' + msg.depth + ' \u2022 ' + msg.ms + 'MS \u2022 EVAL ' + evalStr;
           }
           renderBoard();
         };
@@ -625,7 +612,6 @@ export function initChess() {
     selectedSq = null;
     legalTargets = [];
     lastMove = null;
-    if (metaEl) metaEl.textContent = 'CLICK TO MOVE \u2022 ' + aiElo + ' ELO';
     renderBoard();
     if (playerColor === 'b') requestAiMove();
   });
@@ -664,11 +650,11 @@ export function initChess() {
     eloBtn.addEventListener('click', function () {
       aiElo = aiElo === 1200 ? 1700 : 1200;
       eloBtn.textContent = 'ELO: ' + aiElo;
-      if (!aiThinking && metaEl) metaEl.textContent = 'CLICK TO MOVE \u2022 ' + aiElo + ' ELO';
     });
   }
 
   document.addEventListener('keydown', function (e) {
+    if (!paneActive) return;
     if (e.key === 'Escape' && promoPending) {
       closePromo();
       selectedSq = null;
@@ -676,4 +662,22 @@ export function initChess() {
       renderBoard();
     }
   });
+
+  ensureChessLoaded();
+
+  return {
+    setActive: function (isActive) {
+      paneActive = Boolean(isActive);
+      if (!paneActive) {
+        ++activeReqId;
+        aiThinking = false;
+        closePromo();
+      } else if (game) {
+        renderBoard();
+        if (!game.isGameOver() && game.turn() !== playerColor && !aiThinking) {
+          requestAiMove();
+        }
+      }
+    }
+  };
 }

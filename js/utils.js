@@ -2,16 +2,8 @@ export function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
-export function setText(id, text) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
-}
-
-export function formatLocalDate(d) {
-  const yyyy = d.getFullYear();
-  const mo = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return yyyy + '-' + mo + '-' + dd;
+export function sleep(ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, ms); });
 }
 
 export function getThemeColors() {
@@ -22,6 +14,7 @@ export function getThemeColors() {
 }
 
 export const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
 export function observeResize(el, fn) {
   let raf = 0;
   function schedule() {
@@ -38,8 +31,23 @@ export function observeResize(el, fn) {
   }
 }
 
+export const NORMAL_NEKO_CFG = {
+  speed: 10,
+  freerunChance: 0.06,
+  bubbleChance: 0.5,
+  sleepEnabled: true,
+  opacity: 1
+};
+
+export const SOLVE_NEKO_CFG = {
+  speed: 18,
+  freerunChance: 0,
+  bubbleChance: 0,
+  sleepEnabled: false,
+  opacity: 1
+};
+
 export const onekoBridge = (function () {
-  const enableListeners = [];
   const disableListeners = [];
   let activeStop = null;
   return {
@@ -57,9 +65,7 @@ export const onekoBridge = (function () {
     release: function (stopFn) {
       if (!stopFn || activeStop === stopFn) activeStop = null;
     },
-    onEnable: function (fn) { if (typeof fn === 'function') enableListeners.push(fn); },
     onDisable: function (fn) { if (typeof fn === 'function') disableListeners.push(fn); },
-    _notifyEnable: function (cat) { enableListeners.forEach(function (fn) { fn(cat); }); },
     _notifyDisable: function () { disableListeners.forEach(function (fn) { fn(); }); }
   };
 })();

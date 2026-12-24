@@ -1,4 +1,4 @@
-import { onekoBridge } from "./utils.js";
+import { onekoBridge, sleep, NORMAL_NEKO_CFG, SOLVE_NEKO_CFG } from "./utils.js";
 
 export function initMinesweeper() {
   const boardEl = document.getElementById('msBoard');
@@ -6,9 +6,11 @@ export function initMinesweeper() {
   const flagBtn = document.getElementById('msFlagBtn');
   const solveBtn = document.getElementById('msSolveBtn');
   const resetBtn = document.getElementById('msResetBtn');
-  const msSection = document.getElementById('minesweeper');
+  const msSection = document.getElementById('msPane');
   const diffBtns = document.querySelectorAll('.ms-diff');
   if (!boardEl) return;
+
+  let paneActive = true;
 
   const PRESETS = {
     easy: { cols: 9, rows: 9, mines: 10 },
@@ -31,21 +33,6 @@ export function initMinesweeper() {
   let solveToken = 0;
   let explodeRestoreTimer = 0;
 
-  const NORMAL_NEKO_CFG = {
-    speed: 10,
-    freerunChance: 0.06,
-    bubbleChance: 0.5,
-    sleepEnabled: true,
-    opacity: 1
-  };
-  const SOLVE_NEKO_CFG = {
-    speed: 18,
-    freerunChance: 0,
-    bubbleChance: 0,
-    sleepEnabled: false,
-    opacity: 1
-  };
-
   function stopTimer() {
     if (timerId) { clearInterval(timerId); timerId = 0; }
   }
@@ -66,9 +53,9 @@ export function initMinesweeper() {
     const rem = preset.mines - flags;
     const remStr = (rem < 0 ? '-' : '') + String(Math.abs(rem)).padStart(2, '0');
     readoutEl.textContent =
-      'MINES: ' + remStr +
-      ' \u2022 TIME: ' + String(seconds).padStart(3, '0') + 'S' +
-      ' \u2022 STATE: ' + status;
+      remStr + ' MINES \u2022 ' +
+      String(seconds).padStart(3, '0') + 'S \u2022 ' +
+      status;
   }
 
   function neighbors(idx) {
@@ -253,10 +240,6 @@ export function initMinesweeper() {
         cat.follow();
       }
     }
-  }
-
-  function sleep(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
   function spawnExplosion(cx, cy) {
@@ -538,6 +521,7 @@ export function initMinesweeper() {
   }
 
   boardEl.addEventListener('click', function (e) {
+    if (!paneActive) return;
     const btn = e.target.closest('.ms-cell');
     if (!btn) return;
     const idx = Number(btn.getAttribute('data-idx'));
@@ -546,10 +530,29 @@ export function initMinesweeper() {
   });
 
   boardEl.addEventListener('contextmenu', function (e) {
+    if (!paneActive) return;
     const btn = e.target.closest('.ms-cell');
     if (!btn) return;
     e.preventDefault();
     handleFlag(Number(btn.getAttribute('data-idx')));
+  });
+
+  boardEl.addEventListener('keydown', function (e) {
+    if (!paneActive) return;
+    const k = e.key;
+    if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'ArrowDown' && k !== 'ArrowUp') return;
+    const btn = e.target.closest('.ms-cell');
+    if (!btn) return;
+    e.preventDefault();
+    const idx = Number(btn.getAttribute('data-idx'));
+    let r = Math.floor(idx / preset.cols);
+    let c = idx % preset.cols;
+    if (k === 'ArrowRight') c = (c + 1) % preset.cols;
+    else if (k === 'ArrowLeft') c = (c - 1 + preset.cols) % preset.cols;
+    else if (k === 'ArrowDown') r = (r + 1) % preset.rows;
+    else if (k === 'ArrowUp') r = (r - 1 + preset.rows) % preset.rows;
+    const nextBtn = cellBtns[r * preset.cols + c];
+    if (nextBtn) nextBtn.focus();
   });
 
   diffBtns.forEach(function (btn) {
@@ -579,4 +582,16 @@ export function initMinesweeper() {
 
   resetBtn.addEventListener('click', resetGame);
   resetGame();
+
+  return {
+    setActive: function (isActive) {
+      paneActive = Boolean(isActive);
+      if (!paneActive) {
+        stopTimer();
+        if (solving || explodeRestoreTimer) stopSolve(true);
+      } else if (status === 'ACTIVE') {
+        startTimer();
+      }
+    }
+  };
 }

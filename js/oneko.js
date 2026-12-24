@@ -10,6 +10,13 @@ export function initOneko() {
   let catReadyPromise = null;
   let loadToken = 0;
 
+  function loadOnekoMod() {
+    if (!onekoModPromise) {
+      onekoModPromise = import('./vendor/oneko.js');
+    }
+    return onekoModPromise;
+  }
+
   function updateUi(on) {
     nekoBtn.textContent = on ? 'ONEKO: ON' : 'ONEKO: OFF';
     nekoBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -39,16 +46,12 @@ export function initOneko() {
     if (cat) return Promise.resolve(cat);
     if (catReadyPromise) return catReadyPromise;
     const token = ++loadToken;
-    if (!onekoModPromise) {
-      onekoModPromise = import('https://oneko.dhrv.pw/oneko.js');
-    }
-    catReadyPromise = onekoModPromise
+    catReadyPromise = loadOnekoMod()
       .then(function (mod) {
         catReadyPromise = null;
         if (!desiredOn || token !== loadToken) return null;
         destroyCat();
-        cat = mod.createOneko({ skin: 'classic', zoneAttractionChance: 0 });
-        onekoBridge._notifyEnable(cat);
+        cat = mod.createOneko({ skin: 'classic', soundEnabled: false, zoneAttractionChance: 0 });
         return cat;
       })
       .catch(function () {
@@ -66,12 +69,9 @@ export function initOneko() {
     return setOneko(true);
   };
   onekoBridge.spawn = function (opts) {
-    if (!onekoModPromise) {
-      onekoModPromise = import('https://oneko.dhrv.pw/oneko.js');
-    }
-    return onekoModPromise
+    return loadOnekoMod()
       .then(function (mod) {
-        return mod.createOneko(Object.assign({ skin: 'classic', zoneAttractionChance: 0 }, opts || {}));
+        return mod.createOneko(Object.assign({ skin: 'classic', soundEnabled: false, zoneAttractionChance: 0 }, opts || {}));
       })
       .catch(function () {
         onekoModPromise = null;

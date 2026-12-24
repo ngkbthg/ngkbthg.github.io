@@ -1,21 +1,11 @@
-import { initTheme, initClock, initSpecimenInput } from "./theme-clock.js";
+import { initTheme } from "./theme.js";
+import { initBackground } from "./background.js";
 import { initGitHub } from "./github.js";
-import { initMinesweeper } from "./minesweeper.js";
-import { initChess } from "./chess.js";
-import { initGoltab } from "./goltab.js";
-import { initTopography } from "./topography.js";
+import { initGames } from "./games.js";
 import { initOneko } from "./oneko.js";
-import { initBulletDodge } from "./bullet-dodge.js";
-import { initTakuzu } from "./takuzu.js";
 
 initTheme();
-initClock();
+initBackground();
 initGitHub();
-initMinesweeper();
-initChess();
-initGoltab();
-initTopography();
-initSpecimenInput();
+initGames();
 initOneko();
-initBulletDodge();
-initTakuzu();

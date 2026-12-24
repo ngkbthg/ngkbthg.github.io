@@ -5,407 +5,168 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>playground</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23F8F7F2'%3END%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Tien Duc (@ngkbthg) — Hexboard IME, Gruvbox Stylus CSS, Linux dotfiles, and Android patches." />
+  <meta name="description" content="Tien Duc (@ngkbthg) — browser games playground and open-source projects." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">SKIP TO CONTENT</a>
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+
   <main id="main" class="bento-frame">
-    <!-- 1. TOP HEADER BAR -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-badge" aria-hidden="true">ND</span>
         <h1>NGKBTHG // TIEN DUC</h1>
       </div>
-      <nav class="topnav" aria-label="Primary">
-        <a href="#index">INDEX</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#dodge">DODGE</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#minesweeper">MINESWEEPER</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#goltab">GOLTAB</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#takuzu">TAKUZU</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#specimen">SPECIMEN</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#projects">PROJECTS</a>
-        <span aria-hidden="true">&bull;</span>
-        <a href="#domains">DOMAINS</a>
-      </nav>
       <div class="topbar-actions">
-        <button id="nekoBtn" class="status-pill" type="button" aria-pressed="false" title="Toggle monochrome oneko cursor follower">
-          ONEKO: OFF
-        </button>
-        <button id="themeBtn" class="status-pill" type="button" aria-pressed="false" title="Toggle inverted monochrome dark mode">
-          THEME: LIGHT
-        </button>
-        <button id="syncBtn" class="status-pill num" type="button" title="Click to query live GitHub user stats">
-          SYNC: GITHUB
-        </button>
+        <button id="bgBtn" class="status-pill" type="button">BG: TOPO</button>
+        <button id="nekoBtn" class="status-pill" type="button" aria-pressed="false">ONEKO: OFF</button>
+        <button id="themeBtn" class="status-pill" type="button" aria-pressed="false">THEME: LIGHT</button>
+        <button id="syncBtn" class="status-pill num" type="button">SYNC</button>
       </div>
     </header>
 
-    <!-- 2. HERO SECTION + 4-COLUMN SUB-BAR -->
-    <section id="index" aria-label="Overview">
-      <h2 class="sr-only">Overview</h2>
-      <div class="hero-grid">
-        <div class="hero-side">
-          <div class="meta-pair">
-            <span class="micro">HANDLE</span>
-            <span id="metaHandle" class="meta-val">@NGKBTHG</span>
-          </div>
-          <div class="meta-pair">
-            <span class="micro">OWNER</span>
-            <span id="metaOwner" class="meta-val">--</span>
-          </div>
-          <div class="meta-pair">
-            <span class="micro">HOST</span>
-            <span id="metaHost" class="meta-val">NGKBTHG.GITHUB.IO</span>
-          </div>
-          <div class="meta-pair">
-            <span class="micro">JOINED</span>
-            <span id="metaJoined" class="meta-val num">--</span>
-          </div>
+    <section id="games" class="cell games-cell" aria-label="Games">
+      <h2 class="sr-only">Games</h2>
+      <div class="section-head">
+        <div class="game-tabs" role="tablist" aria-label="Select game">
+          <button id="tabDodgeBtn" class="game-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="dodgePane" data-game="dodge">DODGE</button>
+          <button id="tabMsBtn" class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="msPane" data-game="ms">MINES</button>
+          <button id="tabChessBtn" class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="chessPane" data-game="chess">CHESS</button>
+          <button id="tabTkBtn" class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="tkPane" data-game="tk">TAKUZU</button>
         </div>
-
-        <div class="hero-center">
-          <div id="heroClockMeta" class="micro num">LOCAL TIME &bull; LIVE CLOCK</div>
-          <div id="heroKpi" class="hero-kpi num">--:--:--</div>
-          <div class="hero-sub">
-            HEXBOARD IME &bull; GRUVBOX STYLUS CSS &bull; LINUX DOTFILES &bull; ANDROID PATCHES
-          </div>
-        </div>
-
-        <div class="hero-side">
-          <div class="meta-pair">
-            <span class="micro">INDEXED REPOS</span>
-            <span id="metaRepos" class="meta-val num">--</span>
-          </div>
-          <div class="meta-pair">
-            <span class="micro">FOLLOWERS</span>
-            <span id="metaFollowers" class="meta-val num">--</span>
-          </div>
-          <div class="meta-pair">
-            <span class="micro">STARS EARNED</span>
-            <span id="metaStars" class="meta-val num">--</span>
-          </div>
-          <div class="meta-pair">
-            <span class="micro">LATEST PUSH</span>
-            <span id="metaLatestPush" class="meta-val num">--</span>
-          </div>
-        </div>
+        <span id="dodgeReadout" class="readout num">BEST <span id="dodgeBest">0:00</span> &bull; <span id="dodgeTimer">0:00</span></span>
+        <span id="msReadout" class="readout num" hidden>16 MINES &bull; 000S &bull; READY</span>
+        <span id="chessReadout" class="readout num" hidden>WHITE TO MOVE</span>
+        <span id="tkReadout" class="readout num" hidden>6X6 &bull; 00 LEFT &bull; 000S</span>
       </div>
 
-      <div class="subbar-grid">
-        <div class="subbar-cell">
-          <span class="micro">HEXBOARD IME</span>
-          <span id="subHexStars" class="subbar-num num">--&#9733;</span>
-          <span class="micro">KOTLIN &bull; HEXAGONAL &bull; TELEX</span>
-        </div>
-        <div class="subbar-cell">
-          <span class="micro">STYLUS THEMES</span>
-          <span id="subStylusCount" class="subbar-num num">--</span>
-          <span id="subStylusList" class="micro">--</span>
-        </div>
-        <div class="subbar-cell">
-          <span class="micro">DOTFILES</span>
-          <span id="subDotfilesCount" class="subbar-num num">--</span>
-          <span class="micro">LINUX RICE &bull; GRUVBOX CSS</span>
-        </div>
-        <div class="subbar-cell">
-          <span class="micro">INDEXED REPOS</span>
-          <span id="subRepos" class="subbar-num num">--</span>
-          <span id="subLangs" class="micro">--</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. MIDDLE SPLIT SECTION -->
-    <section class="split-mid" aria-label="Bullet Dodge and Minesweeper">
-      <!-- LEFT CELL: BULLET DODGE -->
-      <div id="dodge" class="cell dodge-cell" aria-label="Bullet dodge game" data-oneko-zone="avoid">
-        <div class="section-head" style="margin-bottom: 0;">
-          <h2 class="micro">BULLET DODGE // CLICK TO SPAWN</h2>
-          <span class="chart-readout num">BEST: <span id="dodgeBest">0:00</span> &bull; <span id="dodgeTimer">0:00</span></span>
-        </div>
+      <div id="dodgePane" class="game-pane" role="tabpanel" aria-labelledby="tabDodgeBtn">
         <div class="dodge-stage-wrap" data-oneko-zone="avoid">
           <canvas id="dodgeCanvas" aria-label="Bullet dodge playfield"></canvas>
         </div>
       </div>
 
-      <!-- RIGHT CELL: INTERACTIVE MINESWEEPER / CHESS -->
-      <div id="minesweeper" class="chart-cell">
-        <h2 class="sr-only">Minesweeper and Chess</h2>
-        <div class="section-head" style="margin-bottom: 0;">
-          <div class="game-tabs" role="tablist" aria-label="Mini-game mode">
-            <button id="tabMsBtn" class="game-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="msPane">MINESWEEPER</button>
-            <button id="tabChessBtn" class="game-tab" type="button" role="tab" aria-selected="false" aria-controls="chessPane">CHESS</button>
-          </div>
-          <span id="msReadout" class="chart-readout num">MINES: 16 &bull; TIME: 000S &bull; STATE: READY</span>
-          <span id="chessReadout" class="chart-readout num" hidden>READY &bull; WHITE TO MOVE</span>
+      <div id="msPane" class="game-pane" role="tabpanel" aria-labelledby="tabMsBtn" hidden>
+        <div class="ms-board-wrap">
+          <div id="msBoard" class="ms-board" role="grid" aria-label="Minesweeper board" data-oneko-zone="attract"></div>
         </div>
-
-        <div id="msPane" class="game-pane" role="tabpanel" aria-labelledby="tabMsBtn">
-          <div class="ms-board-wrap">
-            <div id="msBoard" class="ms-board" role="grid" aria-label="Minesweeper board" data-oneko-zone="attract"></div>
-          </div>
-
-          <div class="ms-footer">
-            <div class="gol-controls">
-              <button class="gol-btn ms-diff" data-preset="easy" type="button">9X9 [10]</button>
-              <button class="gol-btn ms-diff is-active" data-preset="medium" type="button">12X9 [16]</button>
-              <button class="gol-btn ms-diff" data-preset="hard" type="button">16X10 [28]</button>
-              <button id="msFlagBtn" class="gol-btn" type="button" aria-pressed="false">FLAG: OFF</button>
-              <button id="msSolveBtn" class="gol-btn" type="button" aria-pressed="false">SOLVE</button>
-              <button id="msResetBtn" class="gol-btn" type="button">RESET</button>
-            </div>
-            <span class="micro">SAFE 1ST CLICK &bull; CHORD ENABLED</span>
-          </div>
-        </div>
-
-        <div id="chessPane" class="game-pane" role="tabpanel" aria-labelledby="tabChessBtn" hidden>
-          <div class="chess-board-wrap" data-oneko-zone="avoid">
-            <div id="chessBoard" class="chess-board" role="grid" aria-label="Chess board"></div>
-            <div id="chessPromo" class="chess-promo" role="dialog" aria-label="Choose promotion piece" hidden></div>
-          </div>
-
-          <div class="ms-footer">
-            <div class="gol-controls">
-              <button id="chessNewBtn" class="gol-btn" type="button">NEW GAME</button>
-              <button id="chessFlipBtn" class="gol-btn" type="button">SIDE: WHITE</button>
-              <button id="chessUndoBtn" class="gol-btn" type="button">UNDO</button>
-              <button id="chessEloBtn" class="gol-btn" type="button">ELO: 1200</button>
-            </div>
-            <span id="chessMeta" class="micro num">CLICK TO MOVE &bull; 1200 ELO</span>
+        <div class="game-footer">
+          <div class="controls">
+            <button class="btn ms-diff" data-preset="easy" type="button">9X9 [10]</button>
+            <button class="btn ms-diff is-active" data-preset="medium" type="button">12X9 [16]</button>
+            <button class="btn ms-diff" data-preset="hard" type="button">16X10 [28]</button>
+            <button id="msFlagBtn" class="btn" type="button" aria-pressed="false">FLAG: OFF</button>
+            <button id="msSolveBtn" class="btn" type="button" aria-pressed="false">SOLVE</button>
+            <button id="msResetBtn" class="btn" type="button">RESET</button>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- 3.5 GOLTAB & TAKUZU SPLIT -->
-    <section class="split-gol" aria-label="Goltab Game of Life and Takuzu">
-      <div id="goltab" class="cell gol-cell" aria-label="Goltab Game of Life">
-        <div class="section-head" style="margin-bottom: 0;">
-          <h2 class="micro">
-            GOLTAB // CONWAY'S GAME OF LIFE &bull;
-            <a href="https://github.com/ngkbthg/goltab" target="_blank" rel="noopener noreferrer" style="color: var(--ink); text-decoration: underline;">GITHUB &#8599;</a>
-          </h2>
-          <span id="golStats" class="chart-readout num">GEN: 0000 &bull; POP: 000 &bull; STATE: RUNNING</span>
+      <div id="chessPane" class="game-pane" role="tabpanel" aria-labelledby="tabChessBtn" hidden>
+        <div class="chess-board-wrap" data-oneko-zone="avoid">
+          <div id="chessBoard" class="chess-board" role="grid" aria-label="Chess board"></div>
+          <div id="chessPromo" class="chess-promo" role="dialog" aria-label="Choose promotion piece" hidden></div>
         </div>
-
-        <div class="gol-canvas-wrap">
-          <canvas id="golCanvas" tabindex="0" aria-label="Interactive Conway's Game of Life grid"></canvas>
-        </div>
-
-        <div class="gol-footer">
-          <div class="gol-controls">
-            <button id="golToggle" class="gol-btn is-active" type="button">PAUSE [SPACE]</button>
-            <button id="golStep" class="gol-btn" type="button">STEP [S]</button>
-            <button id="golRandom" class="gol-btn" type="button">RANDOM [R]</button>
-            <button id="golClear" class="gol-btn" type="button">CLEAR [C]</button>
+        <div class="game-footer">
+          <div class="controls">
+            <button id="chessNewBtn" class="btn" type="button">NEW</button>
+            <button id="chessFlipBtn" class="btn" type="button">SIDE: WHITE</button>
+            <button id="chessUndoBtn" class="btn" type="button">UNDO</button>
+            <button id="chessEloBtn" class="btn" type="button">ELO: 1200</button>
           </div>
-          <span class="micro">DRAG TO DRAW &bull; TOROIDAL B3/S23 &bull; AUTO-RESEED</span>
         </div>
       </div>
 
-      <!-- 3.55 TAKUZU BINARY PUZZLE -->
-      <div id="takuzu" class="cell gol-cell" aria-label="Takuzu binary puzzle">
-        <div class="section-head" style="margin-bottom: 0;">
-          <h2 class="micro">TAKUZU // BINARY PUZZLE</h2>
-          <span id="tkReadout" class="chart-readout num">SIZE: 6X6 &bull; LEFT: 00 &bull; TIME: 000S &bull; STATE: READY</span>
-        </div>
+      <div id="tkPane" class="game-pane" role="tabpanel" aria-labelledby="tabTkBtn" hidden>
         <div class="tk-board-wrap">
           <div id="tkBoard" class="tk-board" role="grid" aria-label="Takuzu board" data-oneko-zone="attract"></div>
         </div>
-        <div class="gol-footer">
-          <div class="gol-controls">
-            <button class="gol-btn tk-size" data-size="4" type="button">4X4</button>
-            <button class="gol-btn tk-size is-active" data-size="6" type="button">6X6</button>
-            <button class="gol-btn tk-size" data-size="8" type="button">8X8</button>
-            <button class="gol-btn tk-size" data-size="12" type="button">12X12</button>
-            <button id="tkModeBtn" class="gol-btn" type="button" aria-pressed="false">MODE: WHITE</button>
-            <button id="tkClearBtn" class="gol-btn" type="button">CLEAR</button>
-            <button id="tkSolveBtn" class="gol-btn" type="button" aria-pressed="false">SOLVE</button>
-            <button id="tkNewBtn" class="gol-btn" type="button">NEW</button>
+        <div class="game-footer">
+          <div class="controls">
+            <button class="btn tk-size" data-size="4" type="button">4X4</button>
+            <button class="btn tk-size is-active" data-size="6" type="button">6X6</button>
+            <button class="btn tk-size" data-size="8" type="button">8X8</button>
+            <button class="btn tk-size" data-size="12" type="button">12X12</button>
+            <button id="tkModeBtn" class="btn" type="button" aria-pressed="false">MODE: WHITE</button>
+            <button id="tkClearBtn" class="btn" type="button">CLEAR</button>
+            <button id="tkSolveBtn" class="btn" type="button" aria-pressed="false">SOLVE</button>
+            <button id="tkNewBtn" class="btn" type="button">NEW</button>
           </div>
-          <span class="micro">L-CLICK: WHITE &bull; R-CLICK: BLACK</span>
+          <span class="micro">L: WHITE &bull; R: BLACK</span>
         </div>
       </div>
     </section>
 
-    <!-- 3.6 PRESS START 2P SPECIMEN & FLOWING TOPOLOGY -->
-    <section id="specimen" class="split-specimen" aria-label="Press Start 2P Specimen and Flowing Topography">
-      <div class="cell specimen-cell">
-        <div class="section-head">
-          <h2 class="micro">PRESS START 2P // WEIGHT CASCADE</h2>
-          <span class="micro num">09 LINES &bull; BOLD&rarr;LIGHT</span>
-        </div>
-
-        <div class="type-input-wrap">
-          <label class="type-input-label" for="specimenInput">INPUT</label>
-          <input id="specimenInput" class="type-input" type="text" maxlength="64" placeholder="ngkbthg" autocomplete="off" spellcheck="false" aria-label="Custom specimen text" />
-        </div>
-
-        <div class="type-stack">
-          <div class="type-line tw-1">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-2">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-3">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-4">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-5">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-6">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-7">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-8">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
-          <div class="type-line tw-9">ngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthgngkbthg</div>
+    <section id="projects" class="cell projects-cell" aria-label="Projects">
+      <div class="section-head">
+        <h2 class="micro">PROJECTS</h2>
+        <div class="projects-head-right">
+          <span id="ghSummary" class="micro num" hidden></span>
+          <a class="micro projects-gh-link" href="https://github.com/ngkbthg" target="_blank" rel="noopener noreferrer">GITHUB &#8599;</a>
         </div>
       </div>
 
-      <div class="chart-cell">
-        <div class="section-head" style="margin-bottom: 0;">
-          <h2 class="micro">TOPOGRAPHY // ISOLINE FIELD</h2>
-          <span id="topoStats" class="chart-readout num">LVL: 10 &bull; PHASE: 00.00 &bull; FLOW</span>
-        </div>
-
-        <div class="topo-wrap">
-          <canvas id="topoCanvas" aria-label="Slowly flowing monochrome topological contour lines"></canvas>
-        </div>
-
-        <div class="gol-footer">
-          <div class="gol-controls">
-            <button id="topoToggle" class="gol-btn is-active" type="button">PAUSE</button>
-          </div>
-          <span class="micro">MARCHING SQUARES &bull; SLOW DRIFT &bull; 10 CONTOURS</span>
-        </div>
-      </div>
+      <ul class="project-list">
+        <li class="project-item">
+          <a class="project-link" href="https://github.com/ngkbthg/hexboard" target="_blank" rel="noopener noreferrer">
+            <span class="project-main">
+              <span class="project-name">HEXBOARD</span>
+              <span class="project-desc">Hexagonal Android keyboard (Kotlin)</span>
+            </span>
+            <span id="statHex" class="project-stat micro num" hidden></span>
+          </a>
+        </li>
+        <li class="project-item">
+          <a class="project-link" href="https://github.com/ngkbthg/gh4a" target="_blank" rel="noopener noreferrer">
+            <span class="project-main">
+              <span class="project-name">GH4A</span>
+              <span class="project-desc">Android GitHub client</span>
+            </span>
+            <span id="statGh4a" class="project-stat micro num" hidden></span>
+          </a>
+        </li>
+        <li class="project-item">
+          <a class="project-link" href="https://github.com/ngkbthg?tab=repositories&amp;q=susfs" target="_blank" rel="noopener noreferrer">
+            <span class="project-main">
+              <span class="project-name">SUSFS KERNELS</span>
+              <span class="project-desc">ReSukiSU/BakaSU + SUSFS for a7y18lte &amp; Mi439</span>
+            </span>
+            <span id="statKernels" class="project-stat micro num" hidden></span>
+          </a>
+        </li>
+        <li class="project-item">
+          <a class="project-link" href="https://github.com/ngkbthg/dotfiles" target="_blank" rel="noopener noreferrer">
+            <span class="project-main">
+              <span class="project-name">DOTFILES</span>
+              <span class="project-desc">Linux dotfiles &amp; CSS rice</span>
+            </span>
+            <span id="statDotfiles" class="project-stat micro num" hidden></span>
+          </a>
+        </li>
+        <li class="project-item">
+          <a class="project-link" href="https://github.com/ngkbthg/ngkbthg.github.io" target="_blank" rel="noopener noreferrer">
+            <span class="project-main">
+              <span class="project-name">NGKBTHG.GITHUB.IO</span>
+              <span class="project-desc">This playground</span>
+            </span>
+            <span id="statSite" class="project-stat micro num" hidden></span>
+          </a>
+        </li>
+        <li class="project-item">
+          <a class="project-link" href="https://github.com/ngkbthg?tab=repositories&amp;q=gruvbox-material-css" target="_blank" rel="noopener noreferrer">
+            <span class="project-main">
+              <span class="project-name">GRUVBOX STYLUS CSS</span>
+              <span id="descStylus" class="project-desc">Gruvbox themes for Gmail, Wikipedia, 4chan, YouTube</span>
+            </span>
+            <span id="statStylus" class="project-stat micro num" hidden></span>
+          </a>
+        </li>
+      </ul>
     </section>
-
-    <!-- 4. BOTTOM 4-CARD ROW -->
-    <section id="projects" class="cards-4" aria-label="Featured Projects">
-      <h2 class="sr-only">Featured Projects</h2>
-      <article class="project-card">
-        <div>
-          <div class="micro">01 &bull; ANDROID IME</div>
-          <a class="project-title" href="https://github.com/ngkbthg/hexboard" target="_blank" rel="noopener noreferrer">
-            HEXBOARD
-          </a>
-          <p class="project-desc">
-            Hexagonal keyboard for Android written in plain Kotlin with Vietnamese Telex integration.
-          </p>
-        </div>
-        <div class="card-footer">
-          <div id="cardHexMeta" class="micro num">KOTLIN &bull; --&#9733; &bull; TELEX</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div>
-          <div class="micro">02 &bull; STYLUS CSS</div>
-          <a class="project-title" href="https://github.com/ngkbthg/wikipedia-gruvbox-material-css" target="_blank" rel="noopener noreferrer">
-            GRUVBOX STYLUS SUITE
-          </a>
-          <p id="cardStylusDesc" class="project-desc">
-            Cohesive Gruvbox Material Dark Medium Stylus themes for Gmail, Wikipedia, 4chan, and YouTube.
-          </p>
-        </div>
-        <div class="card-footer">
-          <div id="cardStylusMeta" class="micro num">-- THEMES &bull; CSS</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 95%;"></div></div>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div>
-          <div class="micro">03 &bull; SYSTEM CONFIG</div>
-          <a class="project-title" href="https://github.com/ngkbthg/dotfiles" target="_blank" rel="noopener noreferrer">
-            PERSONAL DOTFILES
-          </a>
-          <p class="project-desc">
-            Personal Linux dotfiles and custom CSS desktop rice configuration.
-          </p>
-        </div>
-        <div class="card-footer">
-          <div id="cardDotfilesMeta" class="micro num">DOTFILES &bull; CSS</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 90%;"></div></div>
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div>
-          <div class="micro">04 &bull; PATCHES &amp; KERNELS</div>
-          <a class="project-title" href="https://github.com/ngkbthg/facebook-lite-morphe" target="_blank" rel="noopener noreferrer">
-            MORPHE + SUSFS
-          </a>
-          <p class="project-desc">
-            12 Facebook Lite Morphe patches (v1.6.12) plus ReSukiSU/BakaSU + SUSFS kernels for Exynos 7885 &amp; Mi439.
-          </p>
-        </div>
-        <div class="card-footer">
-          <div id="cardMorpheMeta" class="micro num">MORPHE &bull; --&#9733; &bull; -- KERNELS</div>
-          <div class="progress-track"><div class="progress-fill" style="width: 80%;"></div></div>
-        </div>
-      </article>
-    </section>
-
-    <!-- 5. FOOTER / DOMAINS + RECEIPT SECTION -->
-    <footer id="log" class="footer-split">
-      <div id="domains" class="cell">
-        <div class="section-head">
-          <h2 class="micro">DOMAIN FILTER &bull; PUBLIC INDEX</h2>
-          <span id="repoCountBadge" class="micro num">SYNCING...</span>
-        </div>
-
-        <div id="domainPills" class="pill-row" role="tablist" aria-label="Filter repositories by domain">
-          <button class="filter-pill is-active" data-domain="ALL" type="button" role="tab" aria-selected="true">ALL [--]</button>
-        </div>
-
-        <div id="repoLedger" class="repo-ledger" aria-live="polite"></div>
-        <button id="repoToggleBtn" class="repo-toggle num" type="button" aria-expanded="false" hidden>EXPAND INDEX</button>
-      </div>
-
-      <div class="receipt-card">
-        <div class="receipt-head">
-          <h2>RECEIPT // NGKBTHG.GITHUB.IO</h2>
-          <span id="receiptDate" class="num">#----</span>
-        </div>
-
-        <div class="receipt-table">
-          <div class="receipt-kv">
-            <span class="receipt-k">OWNER</span>
-            <span id="receiptOwner" class="receipt-v">--</span>
-          </div>
-          <div class="receipt-kv">
-            <span class="receipt-k">HANDLE</span>
-            <span id="receiptHandle" class="receipt-v">@NGKBTHG</span>
-          </div>
-          <div class="receipt-kv">
-            <span class="receipt-k">INDEXED REPOS</span>
-            <span id="receiptRepos" class="receipt-v num">--</span>
-          </div>
-          <div class="receipt-kv">
-            <span class="receipt-k">FOCUS</span>
-            <span class="receipt-v">HEXBOARD / STYLUS / DOTFILES</span>
-          </div>
-          <div class="receipt-kv">
-            <span class="receipt-k">DEPLOY</span>
-            <span class="receipt-v">GITHUB PAGES (LIVE)</span>
-          </div>
-        </div>
-
-        <div class="receipt-actions">
-          <a class="receipt-btn" href="https://github.com/ngkbthg" target="_blank" rel="noopener noreferrer">GITHUB.COM/NGKBTHG &#8599;</a>
-          <a class="receipt-btn" href="https://github.com/ngkbthg?tab=repositories" target="_blank" rel="noopener noreferrer">REPOSITORIES &#8599;</a>
-        </div>
-
-        <div class="receipt-colophon">
-          [END]
-        </div>
-      </div>
-    </footer>
   </main>
 
   <script type="module" src="js/main.js"></script>

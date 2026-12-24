@@ -1,4 +1,4 @@
-import { onekoBridge } from "./utils.js";
+import { onekoBridge, sleep, NORMAL_NEKO_CFG, SOLVE_NEKO_CFG } from "./utils.js";
 
 export function initTakuzu() {
   const boardEl = document.getElementById('tkBoard');
@@ -246,6 +246,7 @@ export function initTakuzu() {
   let solution = new Int8Array(size * size);
   let cells = [];
   let status = 'READY';
+  let paneActive = true;
   let elapsed = 0;
   let timerId = 0;
   let solving = false;
@@ -253,20 +254,6 @@ export function initTakuzu() {
   let partnerCat = null;
   let solveCleanupTimer = 0;
   const peekTimers = new Map();
-  const NORMAL_NEKO_CFG = {
-    speed: 10,
-    freerunChance: 0.06,
-    bubbleChance: 0.5,
-    sleepEnabled: true,
-    opacity: 1
-  };
-  const SOLVE_NEKO_CFG = {
-    speed: 18,
-    freerunChance: 0,
-    bubbleChance: 0,
-    sleepEnabled: false,
-    opacity: 1
-  };
 
   function stopTimer() {
     if (timerId) {
@@ -290,11 +277,12 @@ export function initTakuzu() {
   function updateReadout(left, errs) {
     lastLeft = left;
     lastErrs = errs;
-    const sz = size + 'X' + size;
-    const lf = String(left).padStart(2, '0');
-    const tm = String(elapsed).padStart(3, '0') + 'S';
-    const errStr = errs ? 'ERR: ' + errs + ' \u2022 ' : '';
-    readoutEl.textContent = 'SIZE: ' + sz + ' \u2022 LEFT: ' + lf + ' \u2022 ' + errStr + 'TIME: ' + tm + ' \u2022 STATE: ' + status;
+    const errStr = errs ? ' \u2022 ERR ' + errs : '';
+    const doneStr = status === 'SOLVED' ? ' \u2022 SOLVED' : '';
+    readoutEl.textContent =
+      size + 'X' + size + ' \u2022 ' +
+      String(left).padStart(2, '0') + ' LEFT' + errStr + ' \u2022 ' +
+      String(elapsed).padStart(3, '0') + 'S' + doneStr;
   }
 
   function validateAndSync() {
@@ -460,10 +448,6 @@ export function initTakuzu() {
         cat.follow();
       }
     }
-  }
-
-  function sleep(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
   function moveCatToCell(cat, idx, token) {
@@ -637,12 +621,14 @@ export function initTakuzu() {
   }
 
   boardEl.addEventListener('click', function (e) {
+    if (!paneActive) return;
     const btn = e.target.closest('.tk-cell');
     if (!btn) return;
     setCell(Number(btn.getAttribute('data-i')), placeMode);
   });
 
   boardEl.addEventListener('contextmenu', function (e) {
+    if (!paneActive) return;
     const btn = e.target.closest('.tk-cell');
     if (!btn) return;
     e.preventDefault();
@@ -659,6 +645,7 @@ export function initTakuzu() {
   }
 
   boardEl.addEventListener('keydown', function (e) {
+    if (!paneActive) return;
     const btn = e.target.closest('.tk-cell');
     if (!btn) return;
     const idx = Number(btn.getAttribute('data-i'));
@@ -720,4 +707,16 @@ export function initTakuzu() {
   });
 
   startNewPuzzle(6);
+
+  return {
+    setActive: function (isActive) {
+      paneActive = Boolean(isActive);
+      if (!paneActive) {
+        stopTimer();
+        if (solving || partnerCat || solveCleanupTimer) stopSolve(true);
+      } else if (status === 'ACTIVE') {
+        startTimer();
+      }
+    }
+  };
 }

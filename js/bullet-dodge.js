@@ -16,6 +16,7 @@ export function initBulletDodge() {
   let colors = getThemeColors();
 
   let active = false;
+  let paneActive = true;
   let elapsedMs = 0;
   let bestMs = 0;
   let savedBestMs = 0;
@@ -203,7 +204,7 @@ export function initBulletDodge() {
   }
 
   function loop(ts) {
-    if (document.hidden || (!inView && !active)) {
+    if (!paneActive || document.hidden || (!inView && !active)) {
       rafId = 0;
       return;
     }
@@ -264,7 +265,7 @@ export function initBulletDodge() {
   }
 
   function ensureLoop() {
-    if (!rafId && !document.hidden && (inView || active)) {
+    if (!rafId && paneActive && !document.hidden && (inView || active)) {
       lastTs = 0;
       rafId = requestAnimationFrame(loop);
     }
@@ -293,6 +294,7 @@ export function initBulletDodge() {
   }
 
   cv.addEventListener('pointerdown', function (e) {
+    if (!paneActive) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     if (e.pointerType !== 'mouse') activeTouchId = e.pointerId;
     if (!active) {
@@ -304,7 +306,7 @@ export function initBulletDodge() {
   });
 
   window.addEventListener('pointermove', function (e) {
-    if (!active) return;
+    if (!paneActive || !active) return;
     if (e.pointerType !== 'mouse' && e.pointerId !== activeTouchId) return;
     const pt = getCanvasPoint(e);
     clampPlayer(pt.x, pt.y);
@@ -351,4 +353,23 @@ export function initBulletDodge() {
   observeResize(cv, resize);
   resize();
   ensureLoop();
+
+  return {
+    setActive: function (isActive) {
+      paneActive = Boolean(isActive);
+      if (!paneActive) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (active) {
+          onPlayerHit(elapsedMs);
+          render();
+        }
+      } else {
+        resize();
+        ensureLoop();
+      }
+    }
+  };
 }
